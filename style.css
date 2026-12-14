@@ -1,0 +1,156 @@
+/* Cerámica de figuras negras: la franja de barro es la firma; el resto, sobrio. */
+:root {
+  --bg: #15100c;
+  --panel: #231a13;
+  --bone: #eadfc6;
+  --dim: #bcae92;
+  --gold: #d6a84e;
+  --clay: #c0633c;
+  --line: #4a3a2a;
+  --display: Copperplate, "Copperplate Gothic Light", "Palatino Linotype", serif;
+  --body: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  --greca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 11H20V1H4V8H16V4H9' fill='none' stroke='%2315100c' stroke-width='2'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+html { font-size: 17px; -webkit-text-size-adjust: 100%; }
+html.grande { font-size: 20px; }
+html.enorme { font-size: 23px; }
+body { margin: 0; background: var(--bg); color: var(--bone); font: 1rem/1.5 var(--body); }
+main { max-width: 34rem; margin: 0 auto; min-height: 100dvh;
+  padding: calc(env(safe-area-inset-top) + 0.75rem) max(1rem, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 6rem) max(1rem, env(safe-area-inset-left)); }
+h1, h2, h3 { font-family: var(--display); color: var(--gold); line-height: 1.2; margin: 1.25rem 0 0.5rem; font-weight: 700; }
+h1 { font-size: 1.7rem; } h2 { font-size: 1.3rem; } h3 { font-size: 1.05rem; }
+p { margin: 0.4rem 0; }
+.dim { color: var(--dim); }
+.small { font-size: 0.88rem; }
+.center { text-align: center; }
+
+button, .btn { font: inherit; color: var(--bone); background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  min-height: 48px; min-width: 48px; padding: 0.55rem 0.9rem; cursor: pointer; touch-action: manipulation; }
+button:active:not(:disabled), .btn:active { transform: scale(0.96); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.primary { background: var(--clay); border-color: var(--clay); color: var(--bg); font-weight: 700; }
+button.wide, .btn.wide { display: block; width: 100%; margin: 0.5rem 0; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.row > * { flex: 1 1 8rem; }
+
+input[type="text"], textarea { width: 100%; font: inherit; font-size: max(1rem, 16px); color: var(--bone); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem; min-height: 48px; }
+textarea { min-height: 5rem; }
+label.field { display: block; margin: 0.9rem 0 0.25rem; }
+fieldset { border: 0; padding: 0; margin: 1rem 0; min-width: 0; }
+legend { font-family: var(--display); color: var(--gold); padding: 0; margin-bottom: 0.35rem; }
+.choice { display: block; width: 100%; text-align: left; margin: 0.35rem 0; }
+.choice[aria-pressed="true"] { border: 2px solid var(--gold); background: #33251a; }
+.choice b { display: block; }
+.choice span { color: var(--dim); font-size: 0.88rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chips .choice { width: auto; flex: 1 1 7rem; text-align: center; margin: 0; }
+
+.pottery { background: var(--clay); color: var(--bg); border-radius: 12px; overflow: hidden; position: relative; }
+.pottery::before, .pottery::after { content: ""; display: block; height: 14px; background: var(--greca) repeat-x center; }
+.pottery h1, .pottery h2 { color: var(--bg); margin: 0; }
+.pottery .inner { padding: 0.5rem 0.9rem; }
+.skyline { display: block; width: 100%; height: 90px; margin-bottom: -0.5rem; }
+.herocard { display: flex; gap: 0.75rem; align-items: center; padding: 0.5rem 0.9rem; }
+.herocard > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+.panel { background: var(--panel); border-radius: 12px; padding: 0.75rem 0.9rem; margin: 0.6rem 0; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; text-align: center; margin: 0.75rem 0; }
+.stats b { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.stats span { color: var(--dim); font-size: 0.8rem; }
+.bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--gold); transition: width 0.25s ease; }
+.blocks { display: inline-flex; gap: 4px; vertical-align: middle; }
+.blocks i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gold); }
+.blocks i.on { background: var(--gold); }
+
+.places { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.places button { display: flex; align-items: center; gap: 0.6rem; text-align: left; min-height: 64px; }
+.places small { display: block; color: var(--dim); }
+.ico { flex: none; color: var(--gold); }
+.god { display: flex; gap: 0.75rem; align-items: flex-start; }
+.silhouette { opacity: 0.35; filter: grayscale(1); }
+
+#nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: var(--panel); border-top: 1px solid var(--line);
+  padding: 0.25rem max(0.25rem, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 0.25rem) max(0.25rem, env(safe-area-inset-left)); }
+#nav[hidden] { display: none; }
+#nav button { flex: 1; max-width: 6.8rem; border: 0; background: none; padding: 0.25rem 0; font-size: clamp(11px, 0.68rem, 13px); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+#nav button[aria-current="page"] { color: var(--gold); font-weight: 700; }
+#status { position: fixed; top: calc(env(safe-area-inset-top) + 0.4rem); right: 0.6rem; z-index: 5; font-size: 0.8rem; pointer-events: none;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.7rem; }
+#status:empty { display: none; }
+#status.error { left: 0.6rem; background: var(--bone); color: var(--bg); font-weight: 700; border-radius: 10px; }
+
+.rise { animation: rise 0.25s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.quieto *, .quieto .rise { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Etapa 1: botín, combate y ceremonia. La rareza se distingue por borde, texto y color. */
+.bar.hp i { background: var(--clay); }
+.pottery .bar { background: #15100c55; }
+.pottery .bar.hp i { background: #15100c; }
+.item { display: flex; gap: 0.6rem; align-items: flex-start; }
+.r-comun { --rare: #bcae92; } .r-poco { --rare: #c08a4a; } .r-raro { --rare: #8fb6d6; } .r-epico { --rare: #b58be0; } .r-legendario { --rare: #f0c45c; }
+.item .ico { color: var(--rare); }
+.loot { border: 2px solid var(--rare, var(--line)); animation: flip 0.35s ease-out backwards; }
+.loot.r-poco { border-style: dashed; } .loot.r-raro { border-width: 3px; } .loot.r-epico { border-style: double; border-width: 5px; }
+.loot.r-legendario { border-width: 4px; box-shadow: 0 0 18px var(--rare); }
+.seal { display: inline-block; border: 2px solid var(--gold); color: var(--gold); border-radius: 999px; padding: 0 0.6rem; font-size: 0.75rem; margin-bottom: 0.3rem; }
+@keyframes flip { from { opacity: 0; transform: rotateY(80deg); } }
+.levelup { text-align: center; animation: glow 1.2s ease-out; border-radius: 12px; }
+.levelup .ico { color: var(--gold); }
+@keyframes glow { 0% { box-shadow: 0 0 0 0 var(--gold); } 40% { box-shadow: 0 0 32px 6px var(--gold); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.synergy { display: block; color: var(--gold); font-size: 0.9rem; }
+.risk-seguro { color: #a9c47f; } .risk-arriesgado { color: var(--gold); } .risk-desesperado { color: #ee8a6a; }
+.fighters { display: flex; justify-content: space-between; align-items: flex-end; padding: 0.75rem 1rem; }
+.fighters > div { position: relative; width: 42%; text-align: center; }
+.fighters svg { max-width: 100%; }
+.pop { position: absolute; top: 0; left: 0; right: 0; font-weight: 700; font-size: 1.3rem; color: var(--bg); opacity: 0; pointer-events: none; text-shadow: 0 0 4px var(--bone), 0 0 2px var(--bone); }
+.pop.crit { font-size: 1.9rem; }
+.pop.go { animation: float 0.6s ease-out; }
+.quieto .pop.go { opacity: 1; }
+@keyframes float { 0% { opacity: 1; transform: translateY(10px) scale(1.3); } 100% { opacity: 0; transform: translateY(-26px) scale(1); } }
+.lunge-r { animation: lunge-r 0.25s ease-out; } .lunge-l { animation: lunge-l 0.25s ease-out; }
+@keyframes lunge-r { 50% { transform: translateX(28px) rotate(4deg); } }
+@keyframes lunge-l { 50% { transform: translateX(-28px) rotate(-4deg); } }
+.flash svg { animation: flash 0.25s; }
+@keyframes flash { 30% { opacity: 0.25; } }
+.shake { animation: shake 0.3s; }
+@keyframes shake { 20% { transform: translate(-6px, 2px); } 40% { transform: translate(5px, -2px); } 60% { transform: translate(-3px, 1px); } 80% { transform: translate(2px, 0); } }
+.down { display: inline-block; opacity: 0.4; transform: rotate(8deg) translateY(10px); transition: all 0.4s; }
+button[aria-pressed="true"] { border: 2px solid var(--gold); }
+.portrait svg { fill: var(--bone); width: 40px; height: 48px; }
+.speeds > * { flex: 1 1 0; }
+
+/* etapa 5: las acciones del duelo caben sin desplazarse */
+.moves { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.moves .choice { margin: 0; min-width: 0; }
+
+/* etapa 7: la ciudad cabe en una pantalla */
+.city-head .skyline { height: 40px; }
+.city-head h1 { margin: 0; }
+.shortcuts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin: 0.4rem 0; }
+.shortcuts button { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; min-width: 0; min-height: 52px; padding: 0.35rem; font-size: 0.85rem; }
+
+/* La carta del mar */
+.chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; background: #c0633c; padding: 4px; border-radius: 10px; color: #15100c; }
+.sq { min-height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; line-height: 1.1; overflow: hidden; }
+.sq.land { background: #15100c; color: #f0e2c8; border-radius: 4px; }
+.sq.bad { font-weight: bold; text-decoration: underline; }
+.sq.here { outline: 2px solid #15100c; border-radius: 4px; }
+.compass { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0.8rem 0; }
+.compass .dN { grid-area: 1 / 2; }
+.compass .dO { grid-area: 2 / 1; }
+.compass .dE { grid-area: 2 / 3; }
+.compass .dS { grid-area: 3 / 2; }
+
+/* Avisos recogidos */
+.more summary { min-height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+/* Tarjeta y golpes */
+.tarjeta { width: 100%; height: auto; border-radius: 10px; }
+.impacto { animation: impacto 0.4s ease-out; }
+@keyframes impacto { 0%, 30% { transform: translate(-7px, 2px); filter: brightness(2); } 55% { transform: translate(5px, -2px); filter: none; } 80% { transform: translate(-2px, 0); } }
