@@ -153,7 +153,7 @@
     const p = DATA.petitions[id];
     if (!p) return no('Eso no se pide.');
     if (!champion(save)) return no('Al Olimpo solo sube un campeón.');
-    if (audienceIn(save)) return no(`La próxima audiencia es en ${audienceIn(save)} días.`);
+    if (audienceIn(save)) return no(`La próxima audiencia es en ${audienceIn(save)} ${audienceIn(save) === 1 ? 'día' : 'días'}.`);
     const [, label, cost] = p;
     if (cost.kleos && save.hero.kleos < cost.kleos) return no(`Cuesta ${cost.kleos} de kleos.`);
     if (cost.gold && save.hero.gold < price(save, cost.gold)) return no(`Cuesta ${price(save, cost.gold)} dracmas.`);
@@ -182,7 +182,7 @@
     const who = protector(save);
     if (!who) return no('Nadie de tu sangre vela desde arriba.');
     if (!DATA.aid.powers[id]) return no('Eso no puede darlo.');
-    if (aidIn(save)) return no(`Volverá a oírte en ${aidIn(save)} días.`);
+    if (aidIn(save)) return no(`Volverá a oírte en ${aidIn(save)} ${aidIn(save) === 1 ? 'día' : 'días'}.`);
     let text;
     if (id === 'amparo') {
       save.hero.wounds = 0;

@@ -111,7 +111,7 @@
       }
     }
     return `<div class="pottery"><div class="inner center">${A.figure('lanza', 80)} ${A.figure('arco', 80)} ${A.figure('manto', 80)}
-      <h1>Mito</h1><p class="small">Título provisional</p></div></div>
+      <h1>Mythos</h1><p class="small">El hilo cortado</p></div></div>
       ${slots.join('')}
       <div class="row"><button data-act="ir" data-v="importar">Importar partida</button><button data-act="ir" data-v="ajustes">Ajustes</button></div>`;
   };
@@ -235,7 +235,7 @@
     if (d.offer || DIVINE.owed(save)) other.push('<button class="wide" data-act="don">Elegir un don divino</button>');
     if (PEOPLE.unread(save)) other.push(`<button class="wide" data-act="buzon">Leer ${PEOPLE.unread(save)} ${PEOPLE.unread(save) === 1 ? 'mensaje' : 'mensajes'}</button>`);
     const z = save.lastZone && D.zones[save.lastZone];
-    if (z && z.city === save.currentCityId && save.actionBlocksLeft) other.push(`<button class="wide" data-act="cazar" data-v="${save.lastZone}:caza">Repetir: ${z.name} <span class="dim small">(${H.risk(save, save.lastZone).label}, 1 bloque)</span></button>`);
+    if (z && z.city === save.currentCityId && save.actionBlocksLeft) { const risk = H.risk(save, save.lastZone).label; other.push(`<button class="wide ${risk === 'desesperado' ? 'warn' : ''}" data-act="cazar" data-v="${save.lastZone}:caza">${risk === 'desesperado' ? '⚠ ' : ''}Repetir: ${z.name} <span class="small">(${risk}${risk === 'desesperado' ? ': toca dos veces' : ''}, 1 bloque)</span></button>`); }
     other.push(...E.hooks(save).map(actionButton));
     return [...urgent, ...other].slice(0, Math.max(3, urgent.length)).join('');
   }
@@ -300,7 +300,7 @@
   screens.amanecer = () => {
     const r = save.report;
     return `<h1>Amanecer del día ${r.day}</h1>
-      <div class="panel rise"><h3>Ingresos</h3><p>Tu casa rinde <b>${r.income} dracmas</b>.</p>${r.unused ? flavor(`Quedaron ${r.unused} bloques sin usar. No pasa nada.`) : ''}</div>
+      <div class="panel rise"><h3>Ingresos</h3><p>Tu casa rinde <b>${r.income} dracmas</b>.</p>${r.unused ? flavor(r.unused === 1 ? 'Quedó 1 bloque sin usar. No pasa nada.' : `Quedaron ${r.unused} bloques sin usar. No pasa nada.`) : ''}</div>
       <div class="panel rise"><h3>Noticias</h3>${r.news.map((n) => `<p>${esc(n)}</p>`).join('')}</div>
       <div class="panel rise"><h3>Mensaje</h3><p>${esc(r.message)}</p></div>
       <div class="panel rise"><h3>En el calendario</h3><p>${esc(r.due)}</p></div>
@@ -523,7 +523,7 @@
     const entry = (known, ico, name, hint) => `<div class="panel god">${known ? A.icon(ico, 32) : `<span class="silhouette">${A.icon(ico, 32)}</span>`}
       <div><b>${known ? name : 'Sin descubrir'}</b><br><span class="dim small">${hint}</span></div></div>`;
     const gods = Object.entries(D.gods).map(([id, g]) => [save.gods[id].favour > 0, g[3], g[0], save.gods[id].favour > 0 ? g[1] : 'Haz una ofrenda en los templos.']);
-    const went = (n) => city().name === n || save.chronicle.some((c) => c.includes(n));
+    const went = (n) => city().name === n || Object.keys(save.atlas?.seen || {}).some((id) => D.cities[id]?.name === n) || save.chronicle.some((c) => c.includes(`Llega a ${n} `));
     const seen = went('Argos');
     const places = [[true, 'muralla', 'Corinto', 'Ciudad de dos puertos.'], [save.done.includes('peirene'), 'anfora', 'Fuente Pirene', 'Algo se cuenta junto a la puerta.'], [seen, 'barco', 'Argos', seen ? 'Ciudad de Hera y de caballos.' : 'Al final de un camino.'],
       [went('Atenas'), 'templo', 'Atenas', 'Aceite, plata y pleitos.'], [went('Esparta'), 'escudo', 'Esparta', 'Poca plata y mucho hierro.']];
@@ -574,7 +574,7 @@
 
   const NAV = [['ciudad', 'Ciudad', 'muralla'], ['mapa', 'Mapa', 'mapa'], ['personaje', 'Personaje', 'persona'], ['relaciones', 'Relaciones', 'vinculo'], ['album', 'Álbum', 'album']];
   const CITY = ['polis', 'ciudad', 'lugar', 'zonas', 'zona', 'mercado', 'draft', 'regreso', 'diario', 'arena', 'ruina', 'viaje', 'festival', 'casa', 'buzon', 'dioses', 'bendicion', 'evento', 'ceremonia', 'llegada'];
-  const IN_GAME = [...CITY, 'mapa', 'personaje', 'relaciones', 'album', 'persona', 'linaje', 'duelo', 'muerte', 'reino', 'vida', 'gestas', 'travesia', 'alla', 'cocina', 'debate', 'tarjeta'];
+  const IN_GAME = [...CITY, 'historia', 'gestas_lista', 'codice', 'guia', 'mapa', 'personaje', 'relaciones', 'album', 'persona', 'linaje', 'duelo', 'muerte', 'reino', 'vida', 'gestas', 'travesia', 'alla', 'cocina', 'debate', 'tarjeta'];
 
   function render(keepScroll) {
     const y = window.scrollY;
@@ -745,7 +745,7 @@
     descargar: () => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([ui.code], { type: 'application/json' }));
-      a.download = `mito-partida-dia${JSON.parse(ui.code).worldDay}.json`;
+      a.download = `mythos-partida-dia${JSON.parse(ui.code).worldDay}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     },

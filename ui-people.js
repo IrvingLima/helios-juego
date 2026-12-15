@@ -72,7 +72,7 @@
     return `<button data-act="ir" data-v="relaciones">Volver a relaciones</button>
       <div class="herocard panel">${portrait(id)}<div><h1>${p.name}</h1><span class="dim small">${p.role} · ${D.cities[p.city].name}</span></div></div>
       ${dayLine()}${flashBox()}
-      <p><b>Vínculo ${lv} de 4</b> · ${b.score} de 100</p><div class="hp"><i style="width:${b.score}%"></i></div>
+      <p><b>Vínculo ${lv} de 4</b> · ${b.score} de 100</p>${D.companions[id] && !save.party[id] && lv < 2 ? `<p class="small dim">Con ${D.bondSteps[1]} de vínculo podrías pedirle que te acompañe.</p>` : ''}<div class="hp"><i style="width:${b.score}%"></i></div>
       ${lv ? `<p class="dim">${p.scenes[lv - 1]}</p>` : ''}
       <div class="panel">${p.perks.map((t, i) => `<p class="small ${i < lv ? '' : 'dim'}">${i + 1}. ${i < lv ? t : `Se abre con ${D.bondSteps[i]} de vínculo.`}</p>`).join('')}</div>
       ${here ? '' : '<p>Hoy no está aquí.</p>'}

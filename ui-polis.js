@@ -181,6 +181,30 @@
     xanto: own('El fuego que no se apaga', 'La piedra arde sola desde que cayó la Quimera.', [
       swap('Ofrecer un colmillo a las llamas', { colmillo: 1 }, { xp: 30, god: ['apolo', 12] }, 'El fuego se pone azul un instante.'),
       test('Templar la punta en la llama', 'destreza', 5, { text: 'El metal queda como nuevo y sobra.', get: { xp: 15, mat: ['bronce', 2] } })]),
+    mileto: own('La disputa de los sabios', 'Aquí se discute de qué está hecho el mundo, con apuestas.', [
+      test('Defender que todo es agua', 'mente', 4, { text: 'El corro te aplaude y paga la ronda.', get: { xp: 40, gold: 15 } }, 'Te contestan con una pregunta mejor.'),
+      test('Medir la sombra', 'destreza', 5, { text: 'Calculas la altura del templo.', get: { kleos: 2, xp: 30 } })]),
+    efeso: own('La casa de la diosa', 'El gran templo sigue creciendo y todos ponen una piedra.', [
+      swap('Ofrecer pieles a Ártemis', { piel: 2 }, { xp: 30, god: ['artemisa', 20] }, 'La sacerdotisa las extiende ante la estatua.'),
+      test('Izar un tambor de columna', 'fuerza', 5, { text: 'La cuadrilla te vitorea.', get: { gold: 40, kleos: 1 } }, 'La cuerda te quema las manos.')]),
+    halicarnaso: own('El taller del sepulcro', 'Todo un pueblo tallando para un solo muerto.', [
+      test('Tallar un friso', 'destreza', 4, { text: 'El maestro lo deja como está.', get: { gold: 35, xp: 20 } }),
+      swap('Entregar bronce para las grapas', { bronce: 2 }, { gold: 34, kleos: 1 }, 'El capataz anota tu nombre.')]),
+    tarento: own('El baile contra el veneno', 'Cuando pica la tejedora, la ciudad entera toca y baila.', [
+      swap('Pagar a los músicos', { gold: 15 }, { heal: true, god: ['dioniso', 10] }, 'Bailas hasta caer y te levantas sin dolores.'),
+      test('Bailar hasta el alba', 'voluntad', 4, { text: 'Aguantas más que el tambor.', get: { xp: 35, kleos: 1 } }, 'Caes a medianoche.')]),
+    crotona: own('La escuela del silencio', 'Atletas y sabios: el cuerpo y el número.', [
+      test('Pasar el día sin hablar', 'voluntad', 5, { text: 'Entiendes algo que no sabrías decir.', get: { xp: 55 } }, 'Se te escapa una palabra.'),
+      test('Luchar con un campeón', 'fuerza', 5, { text: 'Lo levantas del suelo. Crotona no lo olvidará.', get: { kleos: 3, gold: 20 } }, 'Te deja en la arena.')]),
+    siracusa: own('La oreja del tirano', 'Una cantera donde todo susurro llega arriba.', [
+      test('Escuchar en la Latomía', 'mente', 5, { text: 'Lo que oyes vale plata.', get: { gold: 55 } }, 'Solo oyes tu eco.'),
+      swap('Lanzar una moneda a Aretusa', { gold: 10 }, { xp: 20, god: ['demeter', 15] }, 'El agua se la lleva hacia Grecia.')]),
+    agrigento: own('El valle de los templos', 'Una fila de templos y cada uno pide lo suyo.', [
+      swap('Recorrer los altares', { gold: 20 }, { xp: 30, god: ['zeus', 25] }, 'En el último, un trueno sin nubes.'),
+      test('Bajar a las minas de azufre', 'voluntad', 4, { text: 'Subes con el saco lleno.', get: { gold: 30, mat: ['bronce', 2] } }, 'El aire te echa fuera.')]),
+    cumas: own('Las hojas de la Sibila', 'Sus respuestas vuelan si tardas en leerlas.', [
+      test('Juntar las hojas', 'mente', 4, { text: 'La frase tiene sentido y es para ti.', get: { xp: 50, god: ['apolo', 15] } }, 'El viento llega antes.'),
+      swap('Llevar un panal al lago', { hierba: 2 }, { heal: true, kleos: 1 }, 'Algo bajo el agua lo acepta.')]),
   });
 
   const CHANCE = [0.85, 0.65, 0.45];
@@ -214,7 +238,7 @@
 
   // Lugares ocultos: aparecen al explorar.
   const HIDDEN = [[1, 'santuario', 'Santuario del camino'], [3, 'cueva', 'Cueva de las ninfas'], [5, 'ruina', 'Ruina olvidada']];
-  const godOf = (s) => D.cities[s.currentCityId].god || { corinto: 'poseidon', atenas: 'atenea', argos: 'hera', esparta: 'ares', megara: 'poseidon', delfos: 'apolo', tebas: 'dioniso', calidon: 'artemisa', tegea: 'atenea', yolco: 'hefesto', delos: 'apolo', cnoso: 'zeus', itaca: 'atenea', troya: 'atenea', xanto: 'apolo', lemnos: 'hefesto' }[s.currentCityId] || 'zeus';
+  const godOf = (s) => D.cities[s.currentCityId].god || { corinto: 'poseidon', atenas: 'atenea', argos: 'hera', esparta: 'ares', megara: 'poseidon', delfos: 'apolo', tebas: 'dioniso', calidon: 'artemisa', tegea: 'atenea', yolco: 'hefesto', delos: 'apolo', cnoso: 'zeus', itaca: 'atenea', troya: 'atenea', xanto: 'apolo', lemnos: 'hefesto', mileto: 'apolo', efeso: 'artemisa', halicarnaso: 'apolo', tarento: 'poseidon', crotona: 'hera', siracusa: 'demeter', agrigento: 'zeus', cumas: 'apolo' }[s.currentCityId] || 'zeus';
 
   function explore(s) {
     if (s.actionBlocksLeft < 1) return no('Sin bloques: duerme para seguir.');

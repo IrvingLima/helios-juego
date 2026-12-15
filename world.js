@@ -211,9 +211,13 @@
     if (!route.sea && r() < 0.3) myth().clue(save, 'hecate', 'camino');
     const guarded = life().effect(save).calm || [from, to].some((c) => DATA.lawOf(c, save).road);
     if (r() < route.ambush && !guarded && !myth().has(save, 'hermes') && !(routeId === 'mar' && gods().has(save, 'p_barco'))) {
+      const before = H.stats(save).hp;
       const sim = H.simulate(save, route.foes, r);
       save.hero.wounds = sim.maxHp - Math.max(1, sim.hp);
       beaten = !sim.win;
+      const who = route.foes.map((id) => DATA.enemies[id][0]).join(' y ');
+      report.attack = { who, before, after: Math.max(1, sim.hp), win: sim.win };
+      report.lines.push(`En el camino os cruzáis: ${who}. Se lucha. Tu vida pasa de ${before} a ${Math.max(1, sim.hp)}.`);
       if (sim.win) {
         const xp = sim.fights.reduce((n, f) => n + DATA.enemies[f.id][4], 0);
         const up = E.addXp(save, xp);
@@ -230,7 +234,7 @@
       for (const [id, g] of Object.entries(save.gods)) if (g.favour > 0) gods().favour(save, id, 4, false);
       report.lines.push('Dejas algo en el altar de Nemea: los dioses que ya te miran lo notan.');
     }
-    encounter(save, route);
+    if (report.attack) { if (save.atlas) save.atlas.meet = null; } else encounter(save, route);
     for (let i = 0; i < length; i++) tick(save);
     if (routeId === 'mar') gods().deed(save, 'mar');
     arrive(save, to, report, beaten);
@@ -242,6 +246,8 @@
   // Lo que pasa al poner pie en un sitio, se llegue por tierra o por mar.
   function arrive(save, to, report = { lines: [] }, beaten = false) {
     save.currentCityId = to;
+    if (!save.atlas || typeof save.atlas !== 'object') save.atlas = {};
+    save.atlas.seen = { ...save.atlas.seen, [to]: 1 };
     gods().deed(save, 'viaje');
     (node ? require('./sagas.js') : root.SAGAS).tick(save);
     save.actionBlocksLeft = E.BLOCKS;
@@ -257,6 +263,43 @@
     }
     save.contracts = save.contracts.filter((x) => x.to !== to);
     return report;
+  }
+
+  // Camino más corto en días entre dos ciudades, por las rutas que existen.
+  function path(save, to) {
+    const from = save.currentCityId;
+    const best = { [from]: { days: 0, cost: 0, legs: [] } };
+    const open = new Set([from]);
+    while (open.size) {
+      const at = [...open].sort((a, b) => best[a].days - best[b].days || best[a].cost - best[b].cost)[0];
+      open.delete(at);
+      for (const [id, r] of Object.entries(DATA.routes)) {
+        if (!r.ends.includes(at)) continue;
+        const next = r.ends.find((c) => c !== at);
+        const way = { days: best[at].days + days(save, id), cost: best[at].cost + fare(save, id), legs: [...best[at].legs, id] };
+        const old = best[next];
+        if (!old || way.days < old.days || (way.days === old.days && way.cost < old.cost)) { best[next] = way; open.add(next); }
+      }
+    }
+    return best[to] || null;
+  }
+
+  // Encadena etapas y se detiene si el camino pide una decisión o sale mal.
+  function travelTo(save, to) {
+    const way = path(save, to);
+    if (!way || !way.legs.length) return no('No hay camino por tierra ni por líneas de barco.');
+    if (save.hero.gold < way.cost) return no(`El camino entero cuesta ${way.cost} dracmas.`);
+    let report;
+    const lines = [];
+    for (const id of way.legs) {
+      const res = travel(save, id);
+      if (!res.ok) return report ? { ...report, lines } : res;
+      report = res;
+      lines.push(`${DATA.routes[id].name}: ${res.lines.join(' ')}`);
+      if (save.atlas?.meet || (res.attack && !res.attack.win)) break;
+    }
+    if (report.to !== to) lines.push(`Te detienes en ${DATA.cities[report.to].name}. Desde aquí puedes seguir.`);
+    return { ...report, lines };
   }
 
   // ---- tablón de encargos ----
@@ -491,7 +534,7 @@
     return { ok: true, loot, text: `Sales con ${d.gold} dracmas y ${loot.length} ${loot.length === 1 ? 'objeto' : 'objetos'}: ${loot.map((l) => DATA.items[l.id][0]).join(', ') || 'nada más'}.` };
   }
 
-  const WORLD = { meetOptions, meetChoose, arrive, neighbors, finishRuin, days, fare, tier, tell, visibleNews, notify, takeWork, tick, travel, board, takeContract, rivalSpec, arena, arenaOdds, ladder, festivalIn, festivalOpen, nextFestival, entered, compete, enterRuin, descend, leaveRuin, ruinOdds, otherCity };
+  const WORLD = { path, travelTo, meetOptions, meetChoose, arrive, neighbors, finishRuin, days, fare, tier, tell, visibleNews, notify, takeWork, tick, travel, board, takeContract, rivalSpec, arena, arenaOdds, ladder, festivalIn, festivalOpen, nextFestival, entered, compete, enterRuin, descend, leaveRuin, ruinOdds, otherCity };
   if (node) module.exports = WORLD;
   else root.WORLD = WORLD;
 })(this);

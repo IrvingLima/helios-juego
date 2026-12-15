@@ -54,6 +54,30 @@
     taltibio: ['Taltibio', 'Heraldo retirado', 'micenas', 'taberna', 'manto', 'hierba', '«He llevado órdenes que no repetiría.»', '«Un heraldo recuerda por oficio. Es una desgracia.»', 'Cambió una palabra de un mensaje y salvó a alguien.', 'Contera de caduceo'],
     delias: ['Nicandra', 'Guía de peregrinos', 'delos', 'puerta', 'manto', 'hierba', '«Todos quieren ver la palmera. Es una palmera.»', '«Aquí las penas se dejan en la barca.»', 'Nació en la isla, contra la ley sagrada.', 'Hoja de palma'],
     deucalion: ['Deucalión', 'Pintor de frescos', 'cnoso', 'taberna', 'manto', 'bronce', '«Pinto toros porque pagan. Prefiero los delfines.»', '«El corredor más largo da a la cocina.»', 'Conoce una puerta que no está en ningún mapa.', 'Pincel de junco'],
+    teano: ['Teano', 'Maestra de números', 'mileto', 'agora', 'manto', 'hierba', '«Cuenta los pasos hasta el puerto. Luego discutimos.»', '«Nada nace de la nada. Tampoco tu fama.»', 'Predijo un eclipse copiando tablillas ajenas.', 'Tablilla de cera'],
+    hecateo: ['Hecateo', 'Dibujante de mapas', 'mileto', 'taberna', 'manto', 'bronce', '«El mundo es redondo como un escudo. Creo.»', '«Escribo lo que me parece cierto.»', 'Ha dibujado costas que nunca vio.', 'Mapa en bronce'],
+    lisandra: ['Lisandra', 'Tintorera', 'mileto', 'puerta', 'manto', 'piel', '«La púrpura no se quita. Los rumores tampoco.»', '«Mi lana viaja más que yo.»', 'Mezcla tinte barato con el caro.', 'Madeja púrpura'],
+    melisa: ['Melisa', 'Sacerdotisa abeja', 'efeso', 'templos', 'manto', 'hierba', '«La diosa tiene muchas hijas y ningún esposo.»', '«La miel se guarda, no se cuenta.»', 'Guarda una colmena en la cella.', 'Abeja de oro'],
+    querisifronte: ['Quersifrón', 'Arquitecto', 'efeso', 'agora', 'manto', 'bronce', '«Una columna mal puesta espera años para caer.»', '«El pantano sostiene mejor que la roca.»', 'No sabe cómo subir el dintel.', 'Plomada de cedro'],
+    timarete: ['Timarete', 'Pintora', 'efeso', 'taberna', 'manto', 'piel', '«Pinto a la diosa como la vi, no como la piden.»', '«El rojo bueno cuesta más que un buey.»', 'Firmó con el nombre de su padre.', 'Tabla pintada'],
+    artemisia: ['Artemisia', 'Capitana caria', 'halicarnaso', 'puerta', 'lanza', 'bronce', '«Mando mis propias naves. Acostúmbrate.»', '«El que duda en el mar, se queda en él.»', 'Hundió una nave amiga para escapar.', 'Ancla de plata'],
+    escopas: ['Escopas', 'Escultor', 'halicarnaso', 'agora', 'manto', 'colmillo', '«El mármol ya tiene la cara. Yo quito lo que sobra.»', '«No me hables mientras mido.»', 'Rompió la obra de un rival.', 'Cincel mellado'],
+    ada: ['Ada', 'Tañedora de flauta', 'halicarnaso', 'taberna', 'manto', 'hierba', '«En Caria se llora bien y se cobra mejor.»', '«Toco para vivos y para muertos.»', 'Es de sangre real y lo calla.', 'Flauta doble'],
+    filomena: ['Fílide', 'Bailarina del veneno', 'tarento', 'taberna', 'manto', 'hierba', '«Si te pica, baila hasta caer. Funciona.»', '«Aquí llamamos cura a una fiesta.»', 'Nunca la ha picado nada.', 'Pandero rojo'],
+    arquitas: ['Arquitas', 'Inventor', 'tarento', 'agora', 'manto', 'bronce', '«Hice una paloma que vuela. Casi.»', '«Un buen número gobierna mejor que un rey.»', 'La paloma cuelga de un hilo.', 'Paloma de madera'],
+    falanto: ['Cleóneto', 'Pescador de púrpura', 'tarento', 'puerta', 'lanza', 'piel', '«Dos mares, dos humores.»', '«El delfín salvó al primero de nosotros.»', 'Faena de noche en aguas sagradas.', 'Concha tallada'],
+    milonc: ['Astilo', 'Corredor', 'crotona', 'gimnasio', 'lanza', 'piel', '«El último de Crotona es el primero de los demás.»', '«Corre antes de desayunar.»', 'Corrió por otra ciudad a cambio de plata.', 'Sandalia de corredor'],
+    pitagoras: ['Mía', 'Guardiana de la escuela', 'crotona', 'templos', 'manto', 'hierba', '«Cinco años de silencio. Llevo cuatro.»', '«Todo es número, hasta tu miedo.»', 'Comió habas una vez.', 'Guijarro contado'],
+    democedes: ['Democedes', 'Médico viajero', 'crotona', 'agora', 'manto', 'colmillo', '«He curado a reyes. Pagan tarde.»', '«El cuerpo es una ciudad: que nadie mande solo.»', 'Huyó de una corte disfrazado.', 'Frasco de ungüento'],
+    aretusa: ['Nais', 'Aguadora de Aretusa', 'siracusa', 'puerta', 'manto', 'hierba', '«El agua viene desde Grecia por debajo del mar.»', '«Bebe y sabrás si vuelves.»', 'Escucha secretos en la fuente y los vende.', 'Cántaro pequeño'],
+    epicarmo: ['Epicarmo', 'Comediógrafo', 'siracusa', 'taberna', 'manto', 'bronce', '«El tirano ríe. Por ahora.»', '«Quien no se ríe de sí, se equivoca mucho.»', 'Su mejor chiste es de su mujer.', 'Máscara de comedia'],
+    gelon: ['Dinómenes', 'Capitán de la guardia', 'siracusa', 'agora', 'lanza', 'colmillo', '«Aquí las paredes tienen oreja.»', '«Sirvo a quien paga. Y vigilo al que sirvo.»', 'Prepara un golpe desde hace un año.', 'Llave de cárcel'],
+    empedocles: ['Pausanias', 'Buscador de azufre', 'agrigento', 'puerta', 'manto', 'colmillo', '«Cuatro raíces: fuego, aire, tierra y agua.»', '«Mi maestro se asomó demasiado al volcán.»', 'Guarda la sandalia de su maestro.', 'Sandalia de bronce'],
+    telina: ['Telina', 'Criadora de caballos', 'agrigento', 'agora', 'lanza', 'piel', '«Aquí hasta los gorriones tienen estatua.»', '«Mis yeguas ganan y mi marido presume.»', 'Cambió un caballo antes de la carrera.', 'Bocado dorado'],
+    fintias: ['Fintias', 'Amigo leal', 'agrigento', 'taberna', 'manto', 'hierba', '«Si prometo volver, vuelvo.»', '«Un amigo vale más que un juicio.»', 'Una vez estuvo a punto de no volver.', 'Medio anillo'],
+    deifobe: ['Deífobe', 'Voz de la Sibila', 'cumas', 'templos', 'manto', 'hierba', '«Pedí años y olvidé pedir juventud.»', '«Las hojas vuelan. Léelas pronto.»', 'Ya no oye al dios: recuerda.', 'Hoja escrita'],
+    miseno: ['Miseno', 'Trompetero', 'cumas', 'puerta', 'lanza', 'bronce', '«Toqué contra un dios del mar. No lo repitas.»', '«Se entra fácil. Salir es el trabajo.»', 'Le tiene miedo al agua.', 'Caracola'],
+    parthenope: ['Parténope', 'Cantora del golfo', 'cumas', 'taberna', 'manto', 'piel', '«Mis abuelas cantaban a los barcos. Con peor intención.»', '«El golfo guarda lo que se le canta.»', 'Su canto sí puede detener a un hombre.', 'Pluma gris'],
   };
 
   const DAYS = [6, 5, 7, 4];
@@ -74,7 +98,7 @@
   DATA.addRegion({ id: 'gente', people });
 
   // Dónde está cada cual según el bloque del día: [al amanecer, media mañana, tarde, anochecer].
-  const CITIES = ['calidon', 'tegea', 'yolco', 'larisa', 'egas', 'maronea', 'calcis', 'delos', 'cnoso', 'rodas', 'mitilene', 'quios', 'lemnos', 'itaca', 'troya', 'xanto', 'olimpia', 'epidauro', 'micenas'];
+  const CITIES = ['calidon', 'tegea', 'yolco', 'larisa', 'egas', 'maronea', 'calcis', 'delos', 'cnoso', 'rodas', 'mitilene', 'quios', 'lemnos', 'itaca', 'troya', 'xanto', 'olimpia', 'epidauro', 'micenas', 'mileto', 'efeso', 'halicarnaso', 'tarento', 'crotona', 'siracusa', 'agrigento', 'cumas'];
   for (const p of Object.values(DATA.people)) {
     if (!CITIES.includes(p.city)) continue;
     const other = p.place === 'agora' ? 'puerta' : 'agora';
@@ -104,6 +128,12 @@
     antedon: companion('Fragua en mano: recibes menos daño.', 'guard', 'Antedón para el golpe.', 'comerciar',
       ['«Mi maestro fundía campanas para los carneros. Se reían.»', '«El estaño bueno viene de muy lejos y muy caro.»', '«¿Sigo rebajando el metal, o cierro el horno un mes?»'],
       ['Haz buen bronce.', 'Sale menos, y no se parte ninguna hoja. Silba trabajando.'], ['Come primero.', 'Sigue rebajando. Te paga la cena sin mirarte.']),
+    artemisia: companion('Manda como en cubierta: pega duro.', 'dmg', 'Artemisia ordena y hiere.', 'comerciar',
+      ['«Mi tripulación no sabe lo de aquella nave.»', '«El timonel de la otra sobrevivió. Está en Rodas.»', '«¿Lo busco para pagarle, o dejo que el mar lo tape?»'],
+      ['Págale.', 'El hombre toma la plata y escupe. Ella duerme con la puerta abierta.'], ['Que lo tape.', 'Manda bruñir el ancla y no vuelve a mirar hacia Rodas.']),
+    miseno: companion('Toca y el enemigo vacila.', 'dodge', 'Miseno sopla la caracola.', 'espiar',
+      ['«Desde aquel día toco bajito.»', '«He soñado que el dios del mar me pedía otra ronda.»', '«¿Vamos al cabo y toco fuerte una vez?»'],
+      ['Toca fuerte.', 'El mar calla. Miseno llora y ríe.'], ['No lo tientes.', 'Guarda la caracola envuelta en lana.']),
   });
 
   // Fiestas: vuelven cada 40 días, como las demás.
@@ -113,8 +143,31 @@
     cnoso: ['Danza del laberinto', 30, 'zeus'], rodas: ['Halieas', 34, 'apolo'], mitilene: ['Coros de Lesbos', 36, 'afrodita'], quios: ['Apaturias de Quíos', 39, 'dioniso'],
     lemnos: ['Fuego nuevo', 35, 'hefesto'], itaca: ['Fiesta del arco', 13, 'apolo'], troya: ['Juegos de Ilión', 19, 'atenea'], xanto: ['Fiestas de Leto', 28, 'apolo'],
     olimpia: ['Olimpíada', 10, 'zeus'], epidauro: ['Asclepeas', 21, 'apolo'], micenas: ['Hereas de la puerta', 33, 'hera'],
+    mileto: ['Didimeas', 4, 'apolo'], efeso: ['Artemisias', 8, 'artemisa'], halicarnaso: ['Fiestas de Salmacis', 14, 'afrodita'], tarento: ['Jacintias de Tarento', 18, 'apolo'],
+    crotona: ['Juegos Lacinios', 23, 'hera'], siracusa: ['Asinarias', 27, 'demeter'], agrigento: ['Fiestas de Zeus Atabirio', 31, 'zeus'], cumas: ['Luces del Averno', 37, 'apolo'],
   };
   for (const [city, [name, day, god]] of Object.entries(FESTIVALS)) DATA.festivals[`fiesta_${city}`] = { name, city, day, god, title: `Coronado en ${name}` };
+
+  // Cómo se llama cada prueba en cada fiesta: [carrera, lucha, canto].
+  const FLAVOR = {
+    calidon: ['Batida a pie', 'Lucha con la piel del jabalí', 'Himno a la cazadora'], tegea: ['Carrera de las vírgenes', 'Pulso ante Atenea Alea', 'Canto de pastores'],
+    yolco: ['Regata del Argo', 'Combate de remeros', 'Canto de Orfeo'], larisa: ['Carrera a caballo', 'Derribo del toro', 'Canto de los jinetes'],
+    egas: ['Carrera con antorcha al monte', 'Lucha tras el vino', 'Coro de bacantes'], maronea: ['Carrera entre viñas', 'Lucha tracia', 'Canto de vendimia'],
+    calcis: ['Cruce del estrecho', 'Pulso de herreros', 'Canto de yunque'], delos: ['Procesión veloz', 'Pugilato de Delos', 'Himno de las delíades'],
+    cnoso: ['Salto del toro', 'Lucha en el patio', 'Danza de la grulla'], rodas: ['Carrera de cuadrigas', 'Pancracio del puerto', 'Peán al Sol'],
+    mitilene: ['Carrera por la playa', 'Lucha de marineros', 'Certamen de liras'], quios: ['Carrera de odres', 'Lucha en el lagar', 'Recitado del ciego'],
+    lemnos: ['Relevo del fuego', 'Lucha de herreros', 'Canto a Hefesto'], itaca: ['Carrera al Nérito', 'El tiro del arco', 'Canto del regreso'],
+    troya: ['Vuelta a las murallas', 'Duelo de campeones', 'Lamento por Héctor'], xanto: ['Carrera de Leto', 'Lucha licia', 'Canto de Sarpedón'],
+    olimpia: ['Estadio', 'Pancracio', 'Himno al vencedor'], epidauro: ['Carrera de convalecientes', 'Lucha suave', 'Peán de Asclepio'],
+    micenas: ['Carrera de los leones', 'Lucha ante la puerta', 'Canto de Atreo'], mileto: ['Carrera sagrada', 'Pugilato jonio', 'Disputa de sabios'],
+    efeso: ['Carrera de arqueras', 'Lucha de cazadores', 'Himno de las abejas'], halicarnaso: ['Regata caria', 'Lucha en el mármol', 'Flautas de Salmacis'],
+    tarento: ['Carrera de Jacinto', 'Lucha espartana', 'Tarantela'], crotona: ['Estadio de Lacinio', 'La llave de Milón', 'Armonía de las cuerdas'],
+    siracusa: ['Carrera de cuadrigas', 'Combate de hoplitas', 'Comedia improvisada'], agrigento: ['Carrera entre templos', 'Lucha del toro', 'Himno de las cuatro raíces'],
+    cumas: ['Carrera de luces', 'Lucha contra la sombra', 'Canto de la Sibila'],
+    corinto: ['Carrera ístmica', 'Pancracio del Istmo', 'Ditirambo'], argos: ['Carrera del escudo', 'Lucha de Argos', 'Coro a Hera'],
+    atenas: ['Carrera de antorchas', 'Danza armada', 'Certamen de rapsodas'], esparta: ['Caza del racimo', 'Combate sin armas', 'Canto de Tirteo'], megara: ['Carrera de Alcátoo', 'Lucha megarense', 'Canto de Teognis'],
+  };
+  for (const f of Object.values(DATA.festivals)) f.tests = FLAVOR[f.city];
 
   if (typeof module !== 'undefined') module.exports = DATA;
 })(this);

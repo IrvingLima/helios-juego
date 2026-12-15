@@ -100,8 +100,10 @@
       const known = typeof id === 'string' && (save.bestiary[id]?.kills || 0) >= (boon(save, 'r_ojo') ? 1 : 3);
       // Poder invocado: media vida. Ira divina: las bestias pegan más. Ninguno entra en la arena.
       const heat = (mods.fresh ? 1 : 1 + 0.1 * save.heat) * (mods.threat || 1);
-      let foe = save.divine.invoked && !mods.fresh ? Math.ceil(maxFoe * heat / 2) : Math.round(maxFoe * heat);
-      const rage = (save.divine.wrath && !mods.fresh ? 1.15 : 1) * heat;
+      // Cada bestia sale más floja o más brava: por eso el riesgo tiene grados.
+      const nerve = boss || mods.fresh ? 1 : 0.7 + r() * 0.65;
+      let foe = save.divine.invoked && !mods.fresh ? Math.ceil(maxFoe * heat * nerve / 2) : Math.round(maxFoe * heat * nerve);
+      const rage = (save.divine.wrath && !mods.fresh ? 1.15 : 1) * heat * nerve;
       if (boon(save, 'duo_espuma') && fights.length) hp = Math.min(me.maxHp, hp + Math.round(me.maxHp / 5));
       const top = foe;
       let blocked = false;
@@ -195,7 +197,7 @@
     const z = DATA.zones[zone];
     if (!z) return 1;
     if (z.safe) return Math.max(0.2, 0.72 * Math.min(1, (save.hero.level + 2) / (z.min + 2)));
-    return 1 + Math.min(0.75, Math.max(0, z.min - save.hero.level) * 0.15);
+    return 1 + Math.min(0.75, Math.max(0, z.min - save.hero.level) * 0.11);
   };
 
   function risk(save, zone, boss) {

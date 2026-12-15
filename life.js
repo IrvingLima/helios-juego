@@ -54,7 +54,7 @@
   function can(save, id) {
     if (save.kitchen.talk) return no('Ya estás debatiendo.');
     if (id === 'juicio') {
-      if (courtIn(save)) return no(`No hay causas hasta dentro de ${courtIn(save)} días.`);
+      if (courtIn(save)) return no(`No hay causas hasta dentro de ${courtIn(save)} ${courtIn(save) === 1 ? 'día' : 'días'}.`);
     } else {
       const d = DATA.debates[id];
       if (!d) return no('Ese debate no existe.');

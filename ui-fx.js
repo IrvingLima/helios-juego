@@ -47,7 +47,7 @@
       if (box) {
         const dot = box.querySelector(`g[data-v="${(screen === 'mapa' && UI.ui.picked) || save.currentCityId}"] circle`);
         if (dot) {
-          const k = box.querySelector('svg').clientWidth / 800;
+          const k = box.querySelector('svg').clientWidth / MAPA.width;
           box.scrollLeft = dot.cx.baseVal.value * k - box.clientWidth / 2;
           box.scrollTop = dot.cy.baseVal.value * k - box.clientHeight / 2;
         }

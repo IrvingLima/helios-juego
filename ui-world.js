@@ -15,7 +15,8 @@
       .map((x) => ({ ...x, in: W.festivalOpen(x, day) ? 0 : W.festivalIn(x, day) })).sort((a, b) => a.in - b.in)[0];
     const f = own && own.in <= 8 ? own : W.nextFestival(day);
     if (f.in === 0 && f.city === UI.save.currentCityId) return `<button class="primary wide" data-act="ir" data-v="festival">Hoy: ${f.name}</button>`;
-    return f.in <= 5 ? `<p class="small">${f.name} en ${D.cities[f.city].name}: ${f.in === 0 ? 'abierto ahora' : `faltan ${f.in} días`}.</p>` : '';
+    const god = f.god && D.gods[f.god] ? `, en honor de ${D.gods[f.god][0]}` : '';
+    return f.in <= 5 ? `<p class="small">${f.name} en ${D.cities[f.city].name}${god}: ${f.in === 0 ? 'abierto ahora' : f.in === 1 ? 'falta 1 día' : `faltan ${f.in} días`}.</p>` : '';
   };
 
   const dangerWord = (a) => (a < 0.15 ? 'bajo' : a < 0.34 ? 'medio' : 'alto');
@@ -24,6 +25,15 @@
     const to = D.cities[r.ends.find((c) => c !== save.currentCityId)].name;
     return `<button class="choice" data-act="viajar" data-v="${id}" ${save.hero.gold >= cost ? '' : 'disabled'}><b>${to}: ${r.name}</b>
       <span>${r.sea ? 'Mar' : 'Tierra'} · ${length} ${length === 1 ? 'día' : 'días'} · ${cost ? cost + ' dracmas' : 'sin coste'} · peligro ${dangerWord(r.ambush)}. ${r.text}</span></button>`;
+  };
+  // Sin ruta directa: se ofrece el viaje con escalas, o cómo conseguir barco.
+  const plan = (save, id) => {
+    const way = W.path(save, id);
+    if (!way) return `<div class="panel"><p class="small">A ${D.cities[id].name} no llega ningún camino ni línea de barco: hace falta <b>barco propio</b>. Se compra en «Mundo», cuesta unos ${D.ship.cost} dracmas y abre la carta del mar en este mapa.</p><button class="wide" data-act="ir" data-v="reino">Ver cómo conseguir barco</button></div>`;
+    const stops = way.legs.map((r) => D.routes[r].name);
+    const risky = way.legs.some((r) => D.routes[r].ambush >= 0.2);
+    return `<div class="panel">${risky ? '<p class="small warn-text">⚠ Camino largo y con emboscadas. Ve con vida llena y hierbas: puedes llegar malherido y perder dracmas.</p>' : ''}<p><b>Con escalas:</b> ${way.days} días · ${way.cost ? `${way.cost} dracmas` : 'sin coste'}</p><ol class="plan small">${stops.map((n) => `<li>${n}</li>`).join('')}</ol>
+      <button class="primary wide" data-act="escalas" data-v="${id}" ${save.hero.gold >= way.cost ? '' : 'disabled data-why="No te alcanza para todo el camino."'}>Viajar hasta ${D.cities[id].name}</button></div>`;
   };
   // Ficha de la ciudad tocada en el mapa.
   const card = (save) => {
@@ -37,11 +47,12 @@
     return `<div class="panel rise ficha"><h3>${c.name}${c.region ? ` <span class="small dim">· ${c.region}</span>` : ''}</h3><p class="small">${c.note || ''}</p>
       <p class="small">${god ? `Dios dominante: ${god}. ` : ''}Tu fama aquí: ${save.hero.doxaByCity[id] || 0}.${own ? ` Solo aquí: ${own.name.toLowerCase()}.` : ''}</p>
       ${hunts.length ? `<p class="small">Peligro: ${hunts.map((z) => `${z.name} (nv. ${z.level})`).join(' · ')}.</p>` : '<p class="small">Sin zonas de caza.</p>'}
-      ${id === save.currentCityId ? '<p class="small"><b>Estás aquí.</b></p>' : ways.length ? '' : `<p class="small dim">Sin ruta directa desde aquí${c.isle ? ': se llega en barco propio' : ''}.</p>`}</div>
-      ${ways.map(([rid, r]) => routeButton(save, rid, r)).join('')}`;
+      ${id === save.currentCityId ? '<p class="small"><b>Estás aquí.</b></p>' : ''}</div>
+      ${ways.map(([rid, r]) => routeButton(save, rid, r)).join('')}${ways.length || id === save.currentCityId ? '' : plan(save, id)}`;
   };
   actions.ciudadmapa = (v) => { ui.picked = v; UI.render(true); };
-  const ZOOMS = [1, 1.6, 2.6, 3.6];
+  actions.centrar = () => { ui.picked = null; UI.render(true); };
+  const ZOOMS = [0.6, 1, 1.6, 2.6, 3.6];
   actions.zoom = (v) => { ui.zoom = +v; UI.render(true); };
 
   screens.mapa = () => {
@@ -49,7 +60,8 @@
     const ways = Object.entries(D.routes).filter(([, r]) => r.ends.includes(save.currentCityId));
     const zoom = ui.zoom || 2.6;
     return `<h1>Mapa</h1>
-      <div class="row zooms"><button data-act="zoom" data-v="2.6" aria-pressed="${zoom > 1}">Región</button><button data-act="zoom" data-v="1" aria-pressed="${zoom === 1}">Mundo</button>
+      <div class="row zooms"><button data-act="zoom" data-v="2.6" aria-pressed="${zoom > 1}">Región</button><button data-act="zoom" data-v="1" aria-pressed="${zoom === 1}">Grecia</button><button data-act="zoom" data-v="0.6" aria-pressed="${zoom < 1}">Mundo</button>
+        <button class="pm" data-act="centrar" aria-label="Centrar en donde estás">◎</button>
         ${[[-1, '−', 'Alejar'], [1, '+', 'Acercar']].map(([d, t, name]) => { const next = ZOOMS[ZOOMS.indexOf(zoom) + d]; return `<button class="pm" data-act="zoom" data-v="${next || zoom}" aria-label="${name}" ${next ? '' : 'disabled'}>${t}</button>`; }).join('')}</div>
       <div class="pottery"><div class="mapbox">${MAPA.svg(save, zoom, ui.picked)}</div></div>
       <p>Estás en <b>${city().name}</b>. ${save.hero.gold} dracmas.</p>${card(save)}${flashBox()}${hpBar()}
@@ -67,7 +79,7 @@
       : ui.met ? `<div class="panel"><p>${ui.met}</p></div>` : '';
     return `<h1>Llegas a ${D.cities[t.to].name}</h1>
       ${D.routes[t.route] ? `<div class="pottery">${MAPA.trip(D.routes[t.route].ends.find((c) => c !== t.to), t.to, D.routes[t.route].sea, t.lines.some((l) => /salen al paso|asaltan/.test(l)))}</div>` : ''}
-      <div class="panel rise"><h3>El camino</h3>${t.lines.map((l) => `<p>${esc(l)}</p>`).join('')}</div>
+      <div class="panel rise ${t.attack && !t.attack.win ? 'danger' : ''}">${t.attack ? `<h3>${t.attack.win ? '⚔ Emboscada superada' : '⚔ Emboscada: has caído'}</h3><p>Vida ${t.attack.before} → <b>${t.attack.after}</b></p>${!t.attack.win && UI.save.materials.hierba ? `<button class="wide" data-act="hierba">Curarte con hierbas (${UI.save.materials.hierba})</button>` : ''}` : ''}<h3>El camino</h3>${t.lines.map((l) => `<p>${esc(l)}</p>`).join('')}</div>
       ${t.news.length ? `<div class="panel rise"><h3>Noticias al llegar</h3>${t.news.map((n) => `<p>${esc(n)}</p>`).join('')}</div>` : ''}
       ${card}
       ${meet ? '' : `<button class="primary wide" data-act="ir" data-v="ciudad">Entrar en ${D.cities[t.to].name}</button>`}`;
@@ -91,7 +103,7 @@
       <h2>El heraldo</h2><div class="panel">${news.map((e) => `<p><span class="dim small">Día ${e.day}.</span> ${esc(e.text)}</p>`).join('') || '<p class="dim">Aún no hay noticias. Duerme y el mundo se moverá.</p>'}</div>
       <h2>Calendario</h2><div class="panel">${Object.values(D.festivals).map((f) => {
         const n = W.festivalIn(f, save.worldDay);
-        return `<p>${f.name}, ${D.cities[f.city].name}: ${W.festivalOpen(f, save.worldDay) ? 'abierto ahora' : `en ${n} días`}.</p>`;
+        return `<p>${f.name}, ${D.cities[f.city].name}${f.god && D.gods[f.god] ? ` (${D.gods[f.god][0]})` : ''}: ${W.festivalOpen(f, save.worldDay) ? 'abierto ahora' : n === 1 ? 'en 1 día' : `en ${n} días`}.</p>`;
       }).join('')}</div>`;
   };
 
@@ -118,10 +130,10 @@
     const found = Object.entries(D.festivals).find(([, f]) => f.city === save.currentCityId && W.festivalOpen(f, save.worldDay));
     if (!found) return `${back}<h1>Festival</h1><p>Las fiestas han terminado. Volverán.</p>`;
     const [id, f] = found;
-    return `${back}<div class="pottery"><div class="inner center"><h1>${f.name}</h1>${A.figure('lanza', 70)} ${A.figure('manto', 70)}</div></div>${dayLine()}${flashBox()}
+    return `${back}<div class="pottery"><div class="inner center"><h1>${f.name}</h1><p>${D.cities[f.city].name}${f.god && D.gods[f.god] ? ` · en honor de ${D.gods[f.god][0]}` : ''}</p>${A.scene(f.city)}<div class="fiesta">${A.figure('lanza', 70)} ${A.figure('arco', 70)} ${A.figure('manto', 70)}</div></div></div>${dayLine()}${flashBox()}
       <p class="small">Compites contra los cinco rivales. Cada prueba, una vez.</p>
       ${Object.entries(D.contests).map(([c, [name, attrs]]) => `<button class="choice" data-act="competir" data-v="${id}:${c}" ${W.entered(save, id, c) || !save.actionBlocksLeft ? 'disabled' : ''}>
-        <b>${name}${W.entered(save, id, c) ? ' (hecha)' : ''}</b><span>Cuenta tu ${attrs.map((a) => D.attrs[a][0].toLowerCase()).join(' y ')} y tu nivel · 1 bloque</span></button>`).join('')}`;
+        <b>${f.tests?.[Object.keys(D.contests).indexOf(c)] || name}${W.entered(save, id, c) ? ' (hecha)' : ''}</b><span>Cuenta tu ${attrs.map((a) => D.attrs[a][0].toLowerCase()).join(' y ')} y tu nivel · 1 bloque</span></button>`).join('')}`;
   };
 
   screens.ruina = () => {
@@ -144,6 +156,17 @@
       tone([294, 392, 494]);
       ui.trip = res;
       ui.met = '';
+      ui.picked = null;
+      go('viaje');
+    },
+    escalas: (v) => {
+      const res = W.travelTo(UI.save, v);
+      if (!res.ok) return apply(res);
+      persist();
+      tone([294, 392, 494]);
+      ui.trip = res;
+      ui.met = '';
+      ui.picked = null;
       go('viaje');
     },
     encuentro: (v) => {

@@ -46,6 +46,18 @@
     tebas: () => land() + wall(30, 300, 58) + p('M164 90V70c0-14 32-14 32 0v20h-5V71c0-7-22-7-22 0v19Z') + p('M84 58V38h24v20ZM252 58V38h24v20Z'),
   };
 
+  Object.assign(SCENES, {
+    mileto: () => sea() + wall(20, 90, 64) + temple(140, 38) + ship(240, 46) + sun(60, 38),
+    efeso: () => land() + [120, 142, 164, 186, 208, 230].map((x, i) => p(`M${x} 82V${40 + (i % 3) * 8}h10v${42 - (i % 3) * 8}Z`)).join('') + p('M116 34h80v7h-80Z') + tree(50, 56) + tree(300, 58) + boar(262, 68),
+    halicarnaso: () => sea() + p('M110 82V66h140v16ZM124 66V44h112v22ZM118 44l62-20 62 20Z') + cut('M140 48v16M156 48v16M172 48v16M188 48v16M204 48v16M220 48v16') + ship(276, 52, 0.8) + ship(20, 54, 0.8),
+    tarento: () => sea() + p('M0 84V68q60-14 120 6v10Z') + olive(36) + olive(78) + p('M180 50c16-20 46-14 50 4l14-8-4 16 6 12-16-8c-14 14-40 10-50-6l-14-2Z') + ship(280, 50, 0.8),
+    crotona: () => sea() + p('M40 84q80-34 160 0Z') + p('M110 66V28h14v38ZM104 28h26v-6h-26Z') + cut('M117 32v30') + at_(230) + at_(280),
+    siracusa: () => sea() + wall(0, 90, 60) + temple(110, 40) + p('M210 90l60-52h24l56 52Z') + p('M274 38c-10-8 4-10-2-18 14 6 20 0 24-6 0 10 10 16-6 24Z'),
+    agrigento: () => land() + temple(30, 46, 0.8) + temple(150, 36, 1.1) + temple(270, 48, 0.75) + olive(118) + olive(240),
+    cumas: () => sea() + p('M0 84V50l40-14 50 16 30-24 40 20 20 36Z') + p('M60 84V66c0-16 30-16 30 0v18Z') + cut('M66 84V68c0-9 18-9 18 0v16') + p('M200 84q60-10 140 0Z') + lyre(250, 40) + sun(320, 34),
+  });
+  function at_(x) { return `<g transform="translate(${x} 30)"><circle cx="12" cy="8" r="6"/><path d="M6 16h12l4 16 8 6-3 4-11-6-3-8-4 12 6 14h-5l-8-13-2 13H-4l5-18Z"/></g>`; }
+
   const generic = ART.skyline;
   ART.scene = (id) => (SCENES[id] ? `<svg class="skyline scene" viewBox="0 0 360 90" preserveAspectRatio="xMidYMax slice" fill="#15100c" aria-hidden="true">${SCENES[id]()}</svg>` : generic);
 })();

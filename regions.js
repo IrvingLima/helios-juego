@@ -43,6 +43,7 @@
     require('./region-abajo.js');
     require('./data15.js');
     require('./region-mundo.js');
+    require('./region-poniente.js');
     require('./gente-mundo.js');
   }
 })(this);

@@ -41,7 +41,7 @@
   function above(save) {
     if (!X.champion(save)) return '<h2>El Olimpo</h2><p class="small dim">Solo sube quien es campeón de un dios.</p>';
     const wait = X.audienceIn(save);
-    return `<h2>El Olimpo</h2>${wait ? `<p class="small">Próxima audiencia en ${wait} días.</p>` : '<p class="small">Una petición. Luego, silencio durante un mes.</p>'}
+    return `<h2>El Olimpo</h2>${wait ? `<p class="small">Próxima audiencia en ${wait} ${wait === 1 ? 'día' : 'días'}.</p>` : '<p class="small">Una petición. Luego, silencio durante un mes.</p>'}
       ${Object.entries(D.petitions).map(([id, [god, label, cost, text]]) => {
         const price = [cost.gold && `${X.price(save, cost.gold)} dracmas`, cost.kleos && `${cost.kleos} kleos`, cost.mat && Object.entries(cost.mat).map(([k, n]) => `${n} de ${matName(k)}`).join(', ')].filter(Boolean).join(' · ');
         return `<button class="wide" data-act="pedir" data-v="${id}" ${off(!wait)}>${D.gods[god][0]}: ${label} <span class="small dim">(${price}) ${text}</span></button>`;
@@ -52,7 +52,7 @@
     const who = X.protector(save);
     if (!who) return '';
     const wait = X.aidIn(save);
-    return `<h2>Quien vela por ti</h2><div class="panel"><p class="small">${esc(who.name)} está entre los dioses.${wait ? ` Volverá a oírte en ${wait} días.` : ''}</p>
+    return `<h2>Quien vela por ti</h2><div class="panel"><p class="small">${esc(who.name)} está entre los dioses.${wait ? ` Volverá a oírte en ${wait} ${wait === 1 ? 'día' : 'días'}.` : ''}</p>
       ${Object.entries(D.aid.powers).map(([id, [name, text]]) => `<button class="wide" data-act="amparo" data-v="${id}" ${off(!wait)}>${name} <span class="small dim">${text}</span></button>`).join('')}</div>`;
   }
 

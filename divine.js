@@ -186,7 +186,7 @@
       if (!['acoger', 'ignorar', 'rechazar'].includes(choice)) return no('No puedes hacer eso.');
       d.reveal = { god: ev.god, how: choice };
       d.event = null;
-      return yes(choice === 'acoger' ? 'Comparte tu pan sin dar su nombre.' : 'Se aleja sin decir nada.');
+      return yes(choice === 'acoger' ? 'Comparte tu pan sin dar su nombre. Al irse, las brasas arden blancas: no era de aquí. Duerme y sabrás quién fue.' : 'Se aleja sin decir nada. Quizá mañana sepas a quién dejaste en la puerta.');
     }
     return no('No puedes hacer eso.');
   }
