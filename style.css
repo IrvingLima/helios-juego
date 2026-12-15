@@ -249,3 +249,26 @@ details summary { min-height: 44px; display: flex; align-items: center; justify-
 .plan li { margin: 0.2rem 0; }
 .warn-text { color: #ee8a6a; }
 .zooms { flex-wrap: nowrap; gap: 0.3rem; } .zooms button { padding-left: 0.2rem; padding-right: 0.2rem; font-size: 0.95rem; white-space: nowrap; text-align: center; } .zooms .pm { flex: 0 0 2.6rem; }
+
+/* ---- vínculos, dioses y palestra ---- */
+.ladder { margin: 0.9rem 0 0.4rem; }
+.track { position: relative; height: 8px; margin: 0 11px; background: #3a2c1f; border-radius: 4px; }
+.track i { position: absolute; inset: 0 auto 0 0; background: var(--gold); border-radius: 4px; }
+.track b { position: absolute; top: -7px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--panel); border: 2px solid #5a4a38; font-size: 0.72rem; line-height: 18px; text-align: center; color: var(--dim); }
+.track b.on { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+.legend { display: flex; justify-content: space-between; gap: 0.2rem; margin-top: 0.7rem; font-size: 0.72rem; color: var(--dim); }
+.legend span { flex: 1; text-align: center; } .legend span:first-child { text-align: left; } .legend span:last-child { text-align: right; } .legend span.on { color: var(--gold); } .legend small { display: block; opacity: 0.7; }
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.25rem; margin: 0.5rem 0; }
+.flow span { flex: 1 1 4rem; border: 1px solid #5a4a38; border-radius: 8px; padding: 0.3rem; font-size: 0.78rem; text-align: center; }
+.flow span small { display: block; color: var(--gold); } .flow em { align-self: center; color: var(--gold); font-style: normal; }
+.steps { padding-left: 1.1rem; font-size: 0.9rem; } .steps li { margin: 0.25rem 0; }
+button.bond { display: flex; gap: 0.6rem; width: 100%; text-align: left; align-items: flex-start; margin: 0.4rem 0; }
+.face { flex: 0 0 auto; background: var(--clay); border-radius: 8px; padding: 3px; line-height: 0; }
+.who { flex: 1; min-width: 0; display: block; } .who .bar { display: block; margin: 0.25rem 0; } .who .bar i { display: block; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.3rem; }
+.chip { font-size: 0.72rem; border: 1px solid var(--gold); color: var(--gold); border-radius: 99px; padding: 0.05rem 0.5rem; } .chip.no { border-color: #5a4a38; color: var(--dim); }
+.godcard summary { gap: 0.6rem; justify-content: flex-start; } .godcard summary .who span { display: block; font-weight: 400; } .godcard .icon { line-height: 0; }
+.godcard .ok { color: #a9c47f; } .godcard ul { padding-left: 1.1rem; }
+.row.top { align-items: center; justify-content: flex-start; gap: 0.6rem; } .row.top .face, .row.top .who { flex-grow: 0; } .row.top .who { flex: 1; }
+.pips i { display: inline-block; width: 14px; height: 14px; margin-right: 4px; border-radius: 50%; border: 2px solid var(--gold); vertical-align: -2px; } .pips i.on { background: var(--gold); }
+.flow { flex-wrap: nowrap; gap: 0.15rem; } .flow span { flex: 1 1 0; min-width: 0; padding: 0.3rem 0.1rem; font-size: 0.7rem; } .flow em { font-size: 0.75rem; }
