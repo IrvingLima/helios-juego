@@ -56,9 +56,9 @@
   screens.relaciones = () => {
     const s = save();
     const known = Object.keys(s.relationships).sort((a, b) => Number(P.present(s, b)) - Number(P.present(s, a)) || s.relationships[b].score - s.relationships[a].score);
-    const here = known.filter((id) => D.people[id].city === s.currentCityId);
+    const here = known.filter((id) => P.cityOf(s, id) === s.currentCityId);
     const far = known.filter((id) => D.people[id].city !== s.currentCityId);
-    const unmet = Object.keys(D.people).filter((id) => D.people[id].city === s.currentCityId && !s.relationships[id]);
+    const unmet = Object.keys(D.people).filter((id) => P.cityOf(s, id) === s.currentCityId && !s.relationships[id]);
     return `<h1>Relaciones</h1>${flashBox()}
       <details class="panel how" ${known.length < 2 ? 'open' : ''}><summary>Cómo funcionan los vínculos</summary>
         ${flow('Hablar<small>+3 · gratis</small>', 'Compartir<small>+10 · 1 bloque</small>', 'Regalar<small>+5 · 3 veces</small>', 'Cumplir promesa<small>+20</small>')}

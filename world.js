@@ -109,6 +109,9 @@
     (node ? require('./troy.js') : root.TROY).tick(save);
     (node ? require('./deep.js') : root.DEEP).tick(save);
     myth().tick(save);
+    (node ? require('./living.js') : root.LIVING).tick(save);
+    (node ? require('./epic.js') : root.EPIC).tick(save);
+    (node ? require('./diary.js') : root.DIARY).visit(save);
     save.taken = [];
     save.arenaFights = 0;
     for (const c of save.contracts) if (save.worldDay > c.deadline) tell(save, save.currentCityId, `El encargo «${c.title}» caducó sin más consecuencias.`);
@@ -122,7 +125,7 @@
   // ---- viaje ----
 
   // Encuentro con decisión: más probable cuanto más peligrosa la ruta, y nunca dos viajes seguidos sin él en ruta alta.
-  const MEET = ['peaje', 'bestia', 'viajero', 'santuario'];
+  const MEET = ['peaje', 'bestia', 'viajero', 'santuario', 'caravana', 'peregrinos', 'cantor', 'hoguera'];
   function encounter(save, route) {
     if (!save.atlas || typeof save.atlas !== 'object') save.atlas = {};
     const a = save.atlas;
@@ -152,7 +155,16 @@
         [['Darle hierbas', 'Gastas 1 de hierbas curativas', mat.hierba >= 1], ['Compartir el viaje', 'Te cuenta lo que sabe', true], ['Seguir de largo', '', true]]],
       santuario: [m.sea ? 'Un islote con altar' : 'Un altar en el cruce', 'Piedra vieja, ceniza reciente.',
         [['Ofrendar 6 dracmas', 'Los caminos te miran bien', g >= 6], ['Descansar a su sombra', 'Curas parte de las heridas', true], ['Registrar las ofrendas', 'Dracmas fáciles; a alguien no le gustará', true]]],
+      caravana: [m.sea ? 'Un mercante a la capa' : 'Una caravana parada', 'Un eje roto, tres mulas y un jefe que cuenta el tiempo en dracmas.',
+        [['Escoltarlos hasta el vado', 'Cobras bien: +30 dracmas y XP', true], ['Comprarles un fardo de pieles', 'Gastas 20 dracmas: +2 de piel', g >= 20], ['Preguntar por noticias', 'Te cuentan un rumor', true]]],
+      peregrinos: ['Peregrinos en fila', 'Van descalzos a un santuario y no hablan mucho.',
+        [['Caminar un rato con ellos', 'Te cuentan a qué dios van: XP', true], ['Dejarles un trozo de piel', 'Gastas 1 de piel: +1 kleos', mat.piel >= 1], ['Seguir tu camino', '', true]]],
+      cantor: ['Un cantor sin audiencia', 'Afina una lira medio rota y finge que no le importa.',
+        [['Escuchar el poema entero', 'Sin prisa: XP', true], ['Pagarle una canción nueva', 'Gastas 8 dracmas: te nombra en el verso, +1 kleos', g >= 8], ['Pedirle que cante otra cosa', 'Carisma: más XP, o nada', true]]],
+      hoguera: [m.sea ? 'Pescadores con un fuego en la playa' : 'Cazadores en torno a una hoguera', 'Asan algo que huele bien y te hacen sitio sin preguntar.',
+        [['Sentarte con ellos', 'Comes y duermes: curas heridas', true], ['Aprender un truco de caza', 'Destreza: XP, o nada', true], ['Dar las gracias y seguir', '', true]]],
     };
+    if (!T[m.kind]) return null;
     const [title, text, options] = T[m.kind];
     return { title, text, options, toll };
   }
@@ -166,7 +178,7 @@
     const gold = (n) => { h.gold = Math.max(0, h.gold + n); };
     const xp = (n) => E.addXp(save, n);
     const check = (attr) => r() < Math.min(0.9, Math.max(0.2, 0.5 + (h.attributes[attr] - 4) * 0.12));
-    const favour = (n) => { const g = save.gods.hermes || save.gods.poseidon; if (g) g.favour += n; };
+    const favour = (n) => { const g = save.gods.hermes || save.gods.poseidon; if (g) g.favour = Math.max(0, g.favour + n); };
     const fight = (prize, win) => {
       const sim = H.simulate(save, [m.foe], r, { threat: 0.85 });
       h.wounds = sim.maxHp - Math.max(1, sim.hp);
@@ -190,6 +202,23 @@
       if (i === 0) { save.materials.hierba--; h.kleos++; gold(12); text = 'Se recupera y paga lo que puede. +1 kleos, +12 dracmas.'; }
       else if (i === 1) { xp(16); text = 'Te habla de rutas y precios hasta llegar. +16 XP.'; }
       else text = 'Su voz se queda atrás.';
+    } else if (m.kind === 'caravana') {
+      if (i === 0) { gold(30); xp(18); text = 'Empujas la rueda hasta el vado y cobras sin regatear. +30 dracmas, +18 XP.'; }
+      else if (i === 1) { gold(-20); save.materials.piel += 2; text = 'Pieles buenas a precio de camino. +2 de piel.'; }
+      else text = `El jefe suelta, entre quejas: «${(node ? require('./living.js') : root.LIVING).onTheRoad(save)}»`;
+    } else if (m.kind === 'peregrinos') {
+      if (i === 0) { xp(14); favour(6); text = 'Caminas con ellos hasta que se acaba la sombra. Te hablan de un dios que no esperabas. +14 XP.'; }
+      else if (i === 1) { save.materials.piel--; h.kleos++; text = 'Alguien te toca la mano al aceptarlo. +1 kleos.'; }
+      else text = 'Su fila se cierra detrás de ti sin ruido.';
+    } else if (m.kind === 'cantor') {
+      if (i === 0) { xp(16); text = 'Es peor poeta que lira, pero el final se te queda. +16 XP.'; }
+      else if (i === 1) { gold(-8); h.kleos++; text = 'Te nombra en el último verso, mal medido. Alguien lo repetirá. +1 kleos.'; }
+      else if (check('carisma')) { xp(22); text = 'Canta otra, mejor, y te sabes la letra al irte. +22 XP.'; }
+      else text = 'Se ofende, canta la misma y vuelve a su lira.';
+    } else if (m.kind === 'hoguera') {
+      if (i === 0) { h.wounds = Math.max(0, h.wounds - 15); text = 'Comes caliente y duermes sin guardia. Te curas en parte.'; }
+      else if (check('destreza')) { xp(18); text = 'Te enseñan a leer una huella vieja. +18 XP.'; }
+      else text = 'Lo intentas, se ríen con cariño y no aprendes nada.';
     } else if (i === 0) { gold(-6); favour(12); xp(6); text = 'El humo sube recto. Los caminos te miran bien.'; }
     else if (i === 1) { h.wounds = Math.max(0, h.wounds - 20); text = 'Un rato de sombra y agua: te curas en parte.'; }
     else { gold(18); favour(-10); text = 'Guardas 18 dracmas. El altar se queda mirando.'; }
@@ -252,6 +281,7 @@
   // Lo que pasa al poner pie en un sitio, se llegue por tierra o por mar.
   function arrive(save, to, report = { lines: [] }, beaten = false) {
     save.currentCityId = to;
+    (typeof module !== 'undefined' ? require('./diary.js') : root.DIARY).visit(save);
     if (!save.atlas || typeof save.atlas !== 'object') save.atlas = {};
     save.atlas.seen = { ...save.atlas.seen, [to]: 1 };
     gods().deed(save, 'viaje');

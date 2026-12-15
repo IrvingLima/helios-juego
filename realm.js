@@ -171,8 +171,10 @@
 
   // Precio relativo: la guerra encarece el bronce y la ocupación lo encarece todo.
   const warTrade = (save) => save.currentCityId === 'troya' && save.worldDay >= DATA.war.start && !save.troy.over;
-  const sellFactor = (save, mat) => ((atWar(save, save.currentCityId) || warTrade(save)) && mat === 'bronce' ? 1.5 : 1) * (occupied(save, save.currentCityId) ? 1.3 : 1);
-  const buyFactor = (save) => (occupied(save, save.currentCityId) ? 1.3 : 1);
+  const sellFactor = (save, mat) => ((atWar(save, save.currentCityId) || warTrade(save)) && mat === 'bronce' ? 1.5 : 1) * (occupied(save, save.currentCityId) ? 1.3 : 1) * (1 + 0.03 * tales().trato(save, save.currentCityId));
+  const tales = () => (typeof module !== 'undefined' ? require('./cycles.js') : root.CYCLES);
+  // El trato de la ciudad: cada punto de respeto abarata 4 % lo que compras y mejora 3 % lo que vendes.
+  const buyFactor = (save) => (occupied(save, save.currentCityId) ? 1.3 : 1) * (1 - 0.04 * tales().trato(save, save.currentCityId));
 
   function warAct(save, what) {
     const w = save.realm.war;

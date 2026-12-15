@@ -574,7 +574,7 @@
 
   const NAV = [['ciudad', 'Ciudad', 'muralla'], ['mapa', 'Mapa', 'mapa'], ['personaje', 'Personaje', 'persona'], ['relaciones', 'Relaciones', 'vinculo'], ['album', 'Álbum', 'album']];
   const CITY = ['polis', 'ciudad', 'lugar', 'zonas', 'zona', 'mercado', 'draft', 'regreso', 'diario', 'arena', 'ruina', 'viaje', 'festival', 'casa', 'buzon', 'dioses', 'bendicion', 'evento', 'ceremonia', 'llegada'];
-  const IN_GAME = [...CITY, 'menores', 'entreno', 'historia', 'gestas_lista', 'codice', 'guia', 'mapa', 'personaje', 'relaciones', 'album', 'persona', 'linaje', 'duelo', 'muerte', 'reino', 'vida', 'gestas', 'travesia', 'alla', 'cocina', 'debate', 'tarjeta'];
+  const IN_GAME = [...CITY, 'menores', 'entreno', 'historia', 'gestas_lista', 'codice', 'guia', 'mapa', 'personaje', 'relaciones', 'album', 'persona', 'linaje', 'duelo', 'muerte', 'reino', 'vida', 'gestas', 'travesia', 'alla', 'cocina', 'debate', 'tarjeta', 'rumores', 'epopeyas', 'relatos', 'viajero'];
 
   function render(keepScroll) {
     const y = window.scrollY;

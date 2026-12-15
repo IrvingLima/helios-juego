@@ -42,6 +42,10 @@
     require('./region-margenes.js');
     require('./region-abajo.js');
     require('./data15.js');
+    require('./data17.js');
+    require('./data18.js');
+    require('./data19.js');
+    require('./data20.js');
     require('./region-mundo.js');
     require('./region-poniente.js');
     require('./gente-mundo.js');

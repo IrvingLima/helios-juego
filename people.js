@@ -48,11 +48,17 @@
   function present(save, id) {
     const p = DATA.people[id];
     if (id === 'alke' && save.companion) return !save.companion.errand;
+    const v = save.living.visitors.find((q) => q.id === id && q.until >= save.worldDay);
+    if (v) return v.city === save.currentCityId;
     return p.city === save.currentCityId && save.worldDay % p.when[0] !== p.when[1];
   }
 
+  // Dónde está hoy: su ciudad, o la que visita.
+  const cityOf = (save, id) => save.living.visitors.find((q) => q.id === id && q.until >= save.worldDay)?.city || DATA.people[id].city;
+
   const placeNow = (save, id) => {
     const p = DATA.people[id];
+    if (cityOf(save, id) !== p.city) return ['agora', 'agora', 'taberna', 'taberna'][Math.max(0, Math.min(3, 4 - save.actionBlocksLeft))];
     return p.spots ? p.spots[Math.max(0, Math.min(3, 4 - save.actionBlocksLeft))] : p.place;
   };
 
@@ -228,7 +234,7 @@
 
   const unread = (save) => save.mail.filter((m) => !m.read).length;
 
-  const PEOPLE = { placeNow, fresh, level, has, present, letter, gain, meet, talk, share, gift, promise, deliver, victory, secret, purify, drink, fights, recruit, errand, adopt, gatherBonus, tick, unread };
+  const PEOPLE = { cityOf, placeNow, fresh, level, has, present, letter, gain, meet, talk, share, gift, promise, deliver, victory, secret, purify, drink, fights, recruit, errand, adopt, gatherBonus, tick, unread };
   if (node) module.exports = PEOPLE;
   else root.PEOPLE = PEOPLE;
 })(this);

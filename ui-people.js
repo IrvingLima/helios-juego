@@ -16,7 +16,7 @@
 
   // Dónde encontrar hoy a quien aún no conoces.
   const whereabouts = (save) => {
-    const ids = Object.keys(D.people).filter((id) => D.people[id].city === save.currentCityId && !save.relationships[id]);
+    const ids = Object.keys(D.people).filter((id) => P.cityOf(save, id) === save.currentCityId && !save.relationships[id]);
     if (!ids.length) return '';
     return `<h2>Por conocer aquí</h2>${ids.map((id) => {
       const p = D.people[id];
@@ -30,7 +30,7 @@
   const baseLugar = screens.lugar;
   screens.lugar = () => {
     const save = UI.save;
-    const here = Object.keys(D.people).filter((id) => D.people[id].city === save.currentCityId && P.placeNow(save, id) === ui.place && P.present(save, id));
+    const here = Object.keys(D.people).filter((id) => P.cityOf(save, id) === save.currentCityId && P.placeNow(save, id) === ui.place && P.present(save, id));
     let extra = here.length ? `<h2>Aquí está</h2>${here.map((id) => personButton(save, id)).join('')}` : '';
     if (ui.place === 'casa') extra = '<button class="primary wide" data-act="ir" data-v="casa">Entrar en casa</button>' + extra;
     if (ui.place === 'templos') extra = '<button class="wide" data-act="ir" data-v="dioses">Los dioses y el oráculo</button>' + extra;

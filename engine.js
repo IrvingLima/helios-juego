@@ -1,7 +1,7 @@
 // Reglas y guardado. Sin DOM: se prueba con `node test.js`.
 (function (root) {
   const DATA = typeof module !== 'undefined' ? require('./regions.js') : root.DATA;
-  const VERSION = 18;
+  const VERSION = 22;
   const BLOCKS = 4;
   const SLOTS = 3;
   // MIGRATIONS[n] convierte una partida de versión n a n+1.
@@ -62,6 +62,22 @@
   MIGRATIONS[16] = (old) => ({ ...stage15(), ...old, version: 17 });
   // Etapa 16: sonido y tarjeta no cambian la partida; se sube versión para que quede copia.
   MIGRATIONS[17] = (old) => ({ ...old, version: 18 });
+
+  const stage17 = () => ({ living: { visitors: [], rumors: [], n: 0 } });
+  // Etapa 17: rumores y viajeros.
+  MIGRATIONS[18] = (old) => ({ ...stage17(), ...old, version: 19 });
+
+  const stage18 = () => ({ epic: { gestas: {}, omen: null, n: 0 } });
+  // Etapa 18: héroes con gesta propia y señales.
+  MIGRATIONS[19] = (old) => ({ ...stage18(), ...old, version: 20 });
+
+  const stage19 = () => ({ tales: { cycles: {}, trato: {} } });
+  // Etapa 19: historias largas.
+  MIGRATIONS[20] = (old) => ({ ...stage19(), ...old, version: 21 });
+
+  const stage20 = () => ({ diary: { pages: [] } });
+  // Etapa 20: diario del viajero. Las ciudades ya pisadas no se apuntan hacia atrás: solo la actual.
+  MIGRATIONS[21] = (old) => ({ ...stage20(), ...old, version: 22 });
 
   const deity = () => (typeof module !== 'undefined' ? require('./divine.js') : root.DIVINE);
 
@@ -188,7 +204,7 @@
       report: null,
     };
     const made = { ...save, ...stage1(save.hero) };
-    return { ...made, ...stage2(), ...stage3(), divine: deity().state(), ...stage5(), realm: reign().state(), myth: saga().state(), ...stage9(), ...stage10(), troy: war().state(), far: far().state(), ...stage13(), ...stage15() };
+    return { ...made, ...stage2(), ...stage3(), divine: deity().state(), ...stage5(), realm: reign().state(), myth: saga().state(), ...stage9(), ...stage10(), troy: war().state(), far: far().state(), ...stage13(), ...stage15(), ...stage17(), ...stage18(), ...stage19(), ...stage20() };
   }
 
   function addXp(save, amount) {
@@ -355,7 +371,7 @@
       isObj(s.relationships) && Object.values(s.relationships).every((r) => isObj(r) && isStr(r.name) && isNum(r.score) && isStrList(r.reasons)) &&
       isStrList(s.done) && isStrList(s.news) && isStrList(s.chronicle) && isStrList(s.fateThreads) &&
       (s.report === null || (isObj(s.report) && isNum(s.report.day) && isNum(s.report.income) && isNum(s.report.unused) && isStrList(s.report.news) && isStr(s.report.message) && isStr(s.report.due)));
-    if (!ok || !validStage15(s) || !validStage13(s) || !validStage11(s) || !validStage7(s) || !validStage6(s) || !validStage5(s) || !validStage10(s) || !validStage9(s) || !validStage4(s) || !validStage3(s) || !validStage2(s) || !validStage1(s)) throw new Error('El archivo no es una partida válida o está incompleto.');
+    if (!ok || !validStage20(s) || !validStage19(s) || !validStage18(s) || !validStage17(s) || !validStage15(s) || !validStage13(s) || !validStage11(s) || !validStage7(s) || !validStage6(s) || !validStage5(s) || !validStage10(s) || !validStage9(s) || !validStage4(s) || !validStage3(s) || !validStage2(s) || !validStage1(s)) throw new Error('El archivo no es una partida válida o está incompleto.');
     return s;
   }
 
@@ -420,6 +436,41 @@
       picks.every((n, i) => Number.isInteger(n) && Boolean(DATA.sagas[id].acts[i]?.options[n]))) &&
       (p === null || (isObj(p) && Number.isInteger(p.i) && Boolean(DATA.prophecies[p.i]) && isNum(p.day) && (isNum(p.base) || isStr(p.base)))) &&
       ids(s.labors, DATA.labors) && ids(s.lessons, DATA.lessons);
+  }
+
+  function validStage20(s) {
+    const d = s.diary;
+    if (!isObj(d) || !Array.isArray(d.pages) || d.pages.length > DATA.diary.max) return false;
+    const seen = new Set();
+    return d.pages.every((p) => isObj(p) && Object.hasOwn(DATA.cities, p.city) && !seen.has(p.city) && seen.add(p.city) && [p.day, p.level, p.gold].every(isNum) &&
+      Number.isInteger(p.line) && p.line >= 0 && p.line < DATA.diaryLines[DATA.seasons[Math.floor((p.day - 1) / 30) % 4]].length);
+  }
+
+  function validStage19(s) {
+    const t = s.tales;
+    if (!isObj(t) || !isObj(t.cycles) || !isObj(t.trato)) return false;
+    const has = (table, id) => Object.hasOwn(table, id);
+    return Object.entries(t.trato).every(([city, n]) => has(DATA.cities, city) && Number.isInteger(n) && Math.abs(n) <= 5) &&
+      Object.entries(t.cycles).every(([id, c]) => has(DATA.cycles, id) && isObj(c) && Number.isInteger(c.ch) && c.ch >= 0 && c.ch <= DATA.cycles[id].chapters.length && typeof c.done === 'boolean' &&
+        isNum(c.day) && Array.isArray(c.marks) && c.marks.length <= 30 && c.marks.every((m) => DATA.cycleMarks.includes(m)));
+  }
+
+  function validStage18(s) {
+    const e = s.epic;
+    if (!isObj(e) || !isNum(e.n) || !isObj(e.gestas)) return false;
+    const has = (table, id) => Object.hasOwn(table, id);
+    return Object.entries(e.gestas).every(([id, g]) => has(DATA.gestas, id) && isObj(g) && isNum(g.step) && g.step >= 0 && g.step <= DATA.gestas[id].steps.length && isNum(g.day) && isNum(g.delay) && isNum(g.hindered) &&
+        ['activa', 'cumplida', 'adelantada', 'fallida'].includes(g.state) && typeof g.joined === 'boolean' && typeof g.helped === 'boolean') &&
+      (e.omen === null || (isObj(e.omen) && has(DATA.omens, e.omen.god) && isNum(e.omen.day)));
+  }
+
+  function validStage17(s) {
+    const l = s.living;
+    if (!isObj(l) || !isNum(l.n) || !Array.isArray(l.visitors) || !Array.isArray(l.rumors) || l.visitors.length > 12 || l.rumors.length > 24) return false;
+    const has = (table, id) => Object.hasOwn(table, id);
+    return l.visitors.every((v) => isObj(v) && has(DATA.people, v.id) && has(DATA.cities, v.city) && isNum(v.until)) &&
+      l.rumors.every((x) => isObj(x) && isStr(x.id) && has(DATA.rumorKinds, x.kind) && has(DATA.cities, x.city) && has(DATA.cities, x.from) && isNum(x.day) &&
+        isNum(x.said) && typeof x.truth === 'boolean' && typeof x.heard === 'boolean' && typeof x.done === 'boolean');
   }
 
   function validStage15(s) {
@@ -588,7 +639,7 @@
         storage.setItem(key(slot), JSON.stringify(save));
       },
       previous(slot) { return tryParse(storage.getItem(prev(slot))); },
-      remove(slot) { [key(slot), prev(slot), `${key(slot)}.v1`, `${key(slot)}.v2`, `${key(slot)}.v3`, `${key(slot)}.v4`, `${key(slot)}.v5`, `${key(slot)}.v6`, `${key(slot)}.v7`, `${key(slot)}.v8`, `${key(slot)}.v9`, `${key(slot)}.v10`, `${key(slot)}.v11`, `${key(slot)}.v12`, `${key(slot)}.v13`, `${key(slot)}.v14`, `${key(slot)}.v15`, `${key(slot)}.v16`, `${key(slot)}.v17`].forEach((k) => storage.removeItem(k)); },
+      remove(slot) { [key(slot), prev(slot), `${key(slot)}.v1`, `${key(slot)}.v2`, `${key(slot)}.v3`, `${key(slot)}.v4`, `${key(slot)}.v5`, `${key(slot)}.v6`, `${key(slot)}.v7`, `${key(slot)}.v8`, `${key(slot)}.v9`, `${key(slot)}.v10`, `${key(slot)}.v11`, `${key(slot)}.v12`, `${key(slot)}.v13`, `${key(slot)}.v14`, `${key(slot)}.v15`, `${key(slot)}.v16`, `${key(slot)}.v17`, `${key(slot)}.v18`, `${key(slot)}.v19`, `${key(slot)}.v20`, `${key(slot)}.v21`].forEach((k) => storage.removeItem(k)); },
     };
   }
 
