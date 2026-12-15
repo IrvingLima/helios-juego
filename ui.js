@@ -148,7 +148,7 @@
           <div style="flex:1"><b>${n}: ${final[k]}</b><br><span class="dim small">${note}</span></div>
           <button data-act="attr" data-v="${k}:-1" aria-label="Bajar ${n}" ${d.attrs[k] <= 1 ? 'disabled' : ''}>−</button>
           <button data-act="attr" data-v="${k}:1" aria-label="Subir ${n}" ${d.attrs[k] >= 7 || spent() >= POINTS ? 'disabled' : ''}>+</button></div></div>`).join('')}
-        <p class="dim small">Cada número ya incluye tu linaje y tu camino.</p>`;
+        <p class="dim small">Cada número ya incluye tu linaje y tu camino. Bajar un atributo libera puntos para otro, pero te irá peor en lo que dependa de él.</p>`;
     } else {
       body = `<label class="field" for="nombre">Nombre</label><input type="text" id="nombre" data-bind="draft.name" maxlength="24" value="${esc(d.name)}" autocomplete="off">
         ${ui.error ? `<p role="alert"><b>${ui.error}</b></p>` : ''}
@@ -193,7 +193,7 @@
   function commissionBox() {
     return `<h2>Comisiones</h2><div class="panel">${H.commissions(save).map((c) => `<p class="${c.done ? 'dim' : ''}">${c.done ? 'Hecha: ' : ''}${D.commissions[c.type]}</p>`).join('')}
       <p class="small">Puntos: ${save.points}. Cada 3 abren un cofre y no caducan.</p>
-      <button class="wide ${save.points >= 3 ? 'primary' : ''}" data-act="cofre" ${save.points >= 3 ? '' : 'disabled'}>Abrir cofre</button></div>`;
+      <button class="wide ${save.points >= 3 ? 'primary' : ''}" data-act="cofre" ${save.points >= 3 ? '' : 'disabled data-why="Necesitas 3 puntos de comisión."'}>Abrir cofre</button></div>`;
   }
 
   function dayLine() {
@@ -234,7 +234,7 @@
     if (d.offer || DIVINE.owed(save)) other.push('<button class="wide" data-act="don">Elegir un don divino</button>');
     if (PEOPLE.unread(save)) other.push(`<button class="wide" data-act="buzon">Leer ${PEOPLE.unread(save)} ${PEOPLE.unread(save) === 1 ? 'mensaje' : 'mensajes'}</button>`);
     const z = save.lastZone && D.zones[save.lastZone];
-    if (z && z.city === save.currentCityId && save.actionBlocksLeft) other.push(`<button class="wide" data-act="cazar" data-v="${save.lastZone}:caza">Repetir: ${z.name} <span class="dim small">(${H.risk(save, save.lastZone).label})</span></button>`);
+    if (z && z.city === save.currentCityId && save.actionBlocksLeft) other.push(`<button class="wide" data-act="cazar" data-v="${save.lastZone}:caza">Repetir: ${z.name} <span class="dim small">(${H.risk(save, save.lastZone).label}, 1 bloque)</span></button>`);
     other.push(...E.hooks(save).map(actionButton));
     return [...urgent, ...other].slice(0, Math.max(3, urgent.length)).join('');
   }
@@ -287,11 +287,13 @@
     if (ui.place === 'gimnasio') body = '<button class="primary wide" data-act="ir" data-v="arena">Arena y escalera</button>' + body;
     if (ui.place === 'agora') body = '<button class="primary wide" data-act="ir" data-v="mercado">Abrir el mercado</button>' + body;
     if (ui.place === 'taller') body += `<h2>Mejorar equipo</h2><p class="small">Tienes ${save.materials.bronce} de bronce y ${save.materials.piel} de piel.</p>
-      ${save.inventory.filter((i) => i.plus < 3).map((i) => { const c = H.upgradeCost(i, save); return `<div class="panel">${itemLine(i)}
-        <button class="wide" data-act="mejorar" data-v="${i.uid}">Mejorar (${c.gold} dracmas, ${c.bronce} bronce, ${c.piel} piel)</button></div>`; }).join('')}`;
+      ${save.inventory.filter((i) => i.plus < 3).map((i) => { const c = H.upgradeCost(i, save); const lack = [['dracmas', c.gold - save.hero.gold], ['bronce', c.bronce - save.materials.bronce], ['piel', c.piel - save.materials.piel]]
+        .filter(([, n]) => n > 0).map(([k, n]) => `${n} de ${k}`);
+        return `<div class="panel">${itemLine(i)}
+        <button class="wide" data-act="mejorar" data-v="${i.uid}" ${lack.length ? `disabled data-why="Te faltan ${lack.join(', ')}."` : ''}>Mejorar (${c.gold} dracmas, ${c.bronce} bronce, ${c.piel} piel)</button></div>`; }).join('')}`;
     return `<button data-act="ir" data-v="ciudad">Volver a la ciudad</button>
       <h1>${A.icon(ico, 28)} ${name}</h1>${flavor(desc)}${dayLine()}<p class="small">${save.hero.gold} dracmas</p>${flashBox()}${body}
-      <p class="dim small">${later}</p>`;
+      <p class="dim small">${later || ''}</p>`;
   };
 
   screens.amanecer = () => {
@@ -312,12 +314,13 @@
 
   const signed = (n, pct) => `${n > 0 ? '+' : ''}${pct ? Math.round(n * 100) + ' %' : n}`;
   const STAT = { atk: 'ataque', def: 'defensa', hp: 'vida', crit: 'crítico', dodge: 'esquiva' };
+  const weaponIcon = (id, name) => (/arco/i.test(name) ? 'arco' : /lanza/i.test(name) ? 'lanza' : /xifos|kopis|espada/i.test(name) ? 'espada' : /tridente/i.test(name) ? 'tridente' : 'martillo');
   function itemLine(inst) {
     const [name, slot, rarity] = D.items[inst.id];
     const s = H.itemStats(inst);
     const text = Object.entries(s).filter(([, v]) => v).map(([k, v]) => `${STAT[k]} ${signed(v, k === 'crit' || k === 'dodge')}`).join(', ');
     const set = Object.values(D.sets).find((x) => x.items.includes(inst.id));
-    return `<div class="item r-${rarity}">${A.icon({ arma: 'tridente', armadura: 'columnas', escudo: 'escudo', amuleto: 'rosa' }[slot], 28)}<div>
+    return `<div class="item r-${rarity}">${A.icon(slot === 'arma' ? weaponIcon(inst.id, name) : { armadura: 'columnas', escudo: 'escudo', amuleto: 'rosa' }[slot], 28)}<div>
       <b>${name}${inst.plus ? ' +' + inst.plus : ''}</b><br><span class="small">${D.rarities[rarity][0]} · ${D.slots[slot]} · ${text}</span>
       ${set ? `<br><span class="small dim">${set.name}: ${set.text}</span>` : ''}${D.history?.[inst.id] ? `<br><span class="small dim">${D.history[inst.id].map(esc).join(' ')}</span>` : ''}</div></div>`;
   }
@@ -345,7 +348,7 @@
       ${state.wins >= 5 ? `<button class="wide" data-act="cazar" data-v="${id}:barrido" ${off}>Barrer sin mirar <span class="dim small">(70 % de recompensa, 1 bloque)</span></button>` : ''}
       <button class="wide" data-act="recolectar" data-v="${id}" ${off}>Recolectar <span class="dim small">(1 bloque)</span></button>
       ${boss ? `<div class="panel"><h3>${boss}</h3><p class="small">Rastro: ${state.trail} de 5. Cada cacería ganada lo acerca.</p><div class="bar"><i style="width:${state.trail * 20}%"></i></div>
-        <button class="wide" data-act="jefe" data-v="${id}" ${state.trail >= 5 && save.actionBlocksLeft ? '' : 'disabled'}>Seguir el rastro${state.trail >= 5 ? ' <span class="dim small">(duelo, 1 bloque)</span>' : ''}</button></div>` : ''}`;
+        <button class="wide" data-act="jefe" data-v="${id}" ${state.trail >= 5 && save.actionBlocksLeft ? '' : `disabled data-why="${state.trail < 5 ? 'Aún no tienes el rastro completo.' : 'Sin bloques: duerme para seguir.'}"`}>Seguir el rastro${state.trail >= 5 ? ' <span class="dim small">(duelo, 1 bloque)</span>' : ''}</button></div>` : ''}`;
   };
 
   let playTimer;
@@ -399,6 +402,17 @@
     playTimer = setTimeout(() => play(ni, nj), wait / settings.speed);
   }
 
+  // Junta los materiales repetidos en una sola fila.
+  function groupLoot(loot) {
+    const out = [];
+    for (const l of loot) {
+      const same = l.kind === 'mat' && out.find((o) => o.kind === 'mat' && o.id === l.id);
+      if (same) same.n += l.n;
+      else out.push({ ...l });
+    }
+    return out;
+  }
+
   function lootCard(l, n) {
     if (l.kind === 'mat') return `<div class="panel loot" style="animation-delay:${n * 0.08}s">${D.materials[l.id][0]} ×${l.n}</div>`;
     const inst = save.inventory.find((x) => x.uid === l.uid);
@@ -415,7 +429,7 @@
       ${f.note ? `<p><b>${f.note}</b></p>` : ''}
       ${f.win || f.mode === 'arena' ? '' : '<p class="dim">Vuelves con 1 de vida. Cúrate con hierbas o duerme.</p>'}
       ${f.titles.map((t) => `<p><b>Título nuevo: ${esc(t)}</b></p>`).join('')}
-      ${f.loot.map(lootCard).join('') || '<p class="dim">Sin botín esta vez.</p>'}
+      ${groupLoot(f.loot).map(lootCard).join('') || '<p class="dim">Sin botín esta vez.</p>'}
       ${save.hero.pendingDrafts ? '<button class="primary wide" data-act="ir" data-v="draft">Elegir mejora de nivel</button>' : ''}
       ${f.after ? f.after() : `${f.mode === 'caza' || f.mode === 'barrido' ? `<button class="wide" data-act="cazar" data-v="${f.zone}:${f.mode}" ${save.actionBlocksLeft ? '' : 'disabled'}>Repetir <span class="dim small">(${H.risk(save, f.zone).label}, 1 bloque)</span></button>` : ''}
       <button class="wide" data-act="zona" data-v="${f.zone}">Volver a la zona</button>`}
@@ -560,7 +574,22 @@
     app.innerHTML = screens[ui.screen]();
     nav.hidden = !!forced || !IN_GAME.includes(ui.screen);
     nav.innerHTML = NAV.map(([v, n, i]) => `<button data-act="ir" data-v="${v}" ${ui.screen === v || (v === 'ciudad' && CITY.includes(ui.screen)) || (v === 'relaciones' && ui.screen === 'persona') ? 'aria-current="page"' : ''}>${A.icon(i)}${n}</button>`).join('');
+    explain();
     window.scrollTo(0, keepScroll ? y : 0);
+  }
+
+  // Todo botón apagado dice por qué.
+  function explain() {
+    if (!save) return;
+    app.querySelectorAll('button:disabled:not([data-act="attr"])').forEach((b) => {
+      let why = b.dataset.why;
+      if (!why) {
+        const cost = b.textContent.match(/(\d+) dracmas/) || b.textContent.match(/Comprar por (\d+)/);
+        if (/bloque/.test(b.textContent) && !save.actionBlocksLeft) why = 'Sin bloques: duerme para seguir.';
+        else if (cost && save.hero.gold < +cost[1]) why = `Te faltan ${cost[1] - save.hero.gold} dracmas.`;
+      }
+      if (why) b.insertAdjacentHTML('beforeend', `<span class="why">${why}</span>`);
+    });
   }
 
   function go(screen) {
@@ -568,6 +597,7 @@
     if (screen === 'inicio') { save = null; slot = null; ui.viewSlot = null; }
     if (screen === 'importar') ui.code = '';
     ui.screen = screen;
+    ui.risky = null;
     ui.flash = null;
     ui.error = '';
     render();
@@ -594,7 +624,14 @@
     cazar: (v) => {
       const [zone, mode] = v.split(':');
       const risk = H.risk(save, zone, mode === 'jefe');
-      if (risk.label === 'desesperado' && !confirm('Esta pelea es desesperada: lo más probable es que caigas. ¿Entrar igualmente?')) return;
+      if (risk.label === 'desesperado' && ui.risky !== v) {
+        const text = 'Esta pelea es desesperada: lo más probable es que caigas. Toca otra vez para entrar.';
+        if (ui.screen === 'combate') showStatus(text);
+        else apply({ ok: false, text });
+        ui.risky = v;
+        return;
+      }
+      ui.risky = null;
       const res = H.hunt(save, zone, mode);
       if (!res.ok) return apply(res);
       // La recompensa se guarda antes del relato: cerrar a media pelea no pierde nada.
@@ -740,6 +777,10 @@
     if (!bind) return;
     const [obj, key] = bind.split('.');
     ({ ui, config: ui.config, draft: ui.draft })[obj][key] = e.target.value;
+    if (bind === 'draft.name' && ui.error && e.target.value.trim()) {
+      ui.error = '';
+      app.querySelector('[role="alert"]')?.remove();
+    }
   });
   document.addEventListener('change', async (e) => {
     if (e.target.id !== 'archivo' || !e.target.files[0]) return;
@@ -767,6 +808,16 @@
       if (settings.skip && res.win) finishFight();
       else play();
     },
-    start() { applySettings(); render(); },
+    start() {
+      applySettings();
+      render();
+      history.pushState(null, '');
+      window.addEventListener('popstate', () => {
+        if (ui.screen === 'inicio') return history.back();
+        history.pushState(null, '');
+        if (ui.screen === 'crear') actions.paso(-1);
+        else go(save && ui.screen !== 'ciudad' ? 'ciudad' : 'inicio');
+      });
+    },
   };
 })();

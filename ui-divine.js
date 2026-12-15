@@ -29,14 +29,14 @@
           <p class="small">${next ? `${next[1]}: ${next[2]} de favor${next[0] === 'campeon' && !d.feats.includes(id) ? ` y una hazaña: ${D.champion[id][1]}` : ''}.` : 'No hay rango más alto por ahora.'}</p>
           <p class="small dim">Atención: ${g.attention} de ${D.attention}. Al llenarse, señal clara y +50 de favor.</p>
           ${boons.map((b) => `<p class="small"><b>${D.boons[b][1]}.</b> ${D.boons[b][2]}${G.has(save, b) ? '' : ' (dormido)'}</p>`).join('')}
-          <button class="wide" data-act="granofrenda" data-v="${id}" ${off(save.actionBlocksLeft && !g.offeredToday && !save.curse && save.hero.gold >= G.bigCost(save))}>Gran ofrenda: ${G.bigCost(save)} dracmas <span class="small">(+40, 1 bloque)</span></button>
+          <button class="wide" data-act="granofrenda" data-v="${id}" data-why="${save.curse ? 'Cargas una mancha: purifícate antes.' : g.offeredToday ? 'Hoy ya le ofreciste. Vuelve mañana.' : ''}" ${off(save.actionBlocksLeft && !g.offeredToday && !save.curse && save.hero.gold >= G.bigCost(save))}>Gran ofrenda: ${G.bigCost(save)} dracmas <span class="small">(+40, 1 bloque)</span></button>
           ${save.patron !== id && g.favour >= 100 ? `<button class="wide" data-act="consagrar" data-v="${id}">Consagrarte a ${name}</button>` : ''}</div>`;
       }).join('')}
       <p class="small dim">Favor también por tus actos: el mar y la costa para Poseidón, el monte para Artemisa, la compañía y la palabra dada para Afrodita, los duelos ganados para Atenea, los viajes para Hermes.</p>
       ${d.boons.filter((b) => b.startsWith('duo_')).map((b) => `<div class="panel"><b class="synergy">Don dúo: ${D.duos[b.slice(4)][2]}</b><p class="small">${D.duos[b.slice(4)][3]}</p></div>`).join('')}
       ${d.power ? `<div class="panel"><b>Poder guardado: ${D.powers[d.power]}</b><p class="small">Un solo uso. Tu próxima cacería empieza con los enemigos a media vida.</p><button class="wide" data-act="invocar" ${off(!d.invoked)}>${d.invoked ? 'Invocado' : 'Invocar'}</button></div>` : ''}
       <h2>Oráculo menor</h2><div class="panel"><p class="small">${G.oracleOpen(save) ? 'Hoy habla.' : 'Habla en Corinto los días múltiplos de tres.'} ${G.price(save, 25)} dracmas, 1 bloque.</p>
-        <button class="wide" data-act="oraculo" ${off(G.oracleOpen(save) && save.actionBlocksLeft && save.hero.gold >= G.price(save, 25))}>Consultar</button></div>
+        <button class="wide" data-act="oraculo" data-why="${!G.oracleOpen(save) ? 'Hoy no habla.' : !save.actionBlocksLeft ? 'Sin bloques: duerme para seguir.' : `Necesitas ${G.price(save, 25)} dracmas.`}" ${off(G.oracleOpen(save) && save.actionBlocksLeft && save.hero.gold >= G.price(save, 25))}>Consultar</button></div>
       <h2>Un nombre olvidado</h2><div class="panel">${G.hiddenFound(save) ? `<b>${D.hidden.name}</b><p class="small">${D.hidden.boon}</p>`
         : `<p class="small">Pistas: ${d.clues.length} de ${D.hidden.clues}. El oráculo, la costa y el mar saben algo.</p>`}
         ${d.clues.map((c) => `<p class="small dim">${D.hidden.hints[c]}</p>`).join('')}</div>

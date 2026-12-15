@@ -37,8 +37,8 @@
       <h2>Monturas</h2><div class="panel">${Object.entries(D.mounts).map(([id, [name, cost, text]]) => `<button class="choice" data-act="montura" data-v="${id}" aria-pressed="${m.mount === id}" ${off(m.mount !== id && gold >= price(cost) && (id !== 'pegaso' || m.era > 1))}><b>${name}${m.mount === id ? ' · tuya' : ` · ${price(cost)}`}</b><span>${text}</span></button>`).join('')}</div>
       <h2>Ratos</h2><div class="panel">
         <button class="wide" data-act="pescar" ${off(save.actionBlocksLeft)}>Pescar en el puerto (1 bloque)</button>
-        <button class="wide" data-act="tabas" data-v="10" ${off(gold >= 10)}>Tabas: apostar 10</button>
-        <button class="wide" data-act="tabas" data-v="25" ${off(gold >= 25)}>Tabas: apostar 25</button>
+        <button class="wide" data-act="tabas" data-v="10" data-why="Necesitas 10 dracmas." ${off(gold >= 10)}>Tabas: apostar 10</button>
+        <button class="wide" data-act="tabas" data-v="25" data-why="Necesitas 25 dracmas." ${off(gold >= 25)}>Tabas: apostar 25</button>
         <p class="small dim">Cuatro caras distintas pagan 4 veces; sumar 17 o más, el doble. Tres partidas al día, solo dracmas del juego.</p></div>
       ${save.currentCityId === 'atenas' ? `<h2>Misterios</h2><div class="panel">${m.mysteries ? '<p>Eres iniciado.</p>'
         : `<button class="wide" data-act="iniciar" ${off(M.mysteriesOpen(save))}>Iniciarte (${price(D.mysteries.gold)} dracmas, 2 bloques)</button><p class="small dim">${M.mysteriesOpen(save) ? 'Las antorchas están encendidas.' : `Vuelven el día ${save.worldDay + D.mysteries.every - (save.worldDay % D.mysteries.every)}.`}</p>`}</div>` : ''}

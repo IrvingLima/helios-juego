@@ -14,6 +14,18 @@
     return `<button class="choice" data-act="persona" data-v="${id}"><b>${p.name}</b><span>${p.role} · vínculo ${P.level(save, id)} de 4</span></button>`;
   };
 
+  // Dónde encontrar hoy a quien aún no conoces.
+  const whereabouts = (save) => {
+    const ids = Object.keys(D.people).filter((id) => D.people[id].city === save.currentCityId && !save.relationships[id]);
+    if (!ids.length) return '';
+    return `<h2>Por conocer aquí</h2>${ids.map((id) => {
+      const p = D.people[id];
+      return P.present(save, id)
+        ? `<button class="choice" data-act="lugar" data-v="${p.place}"><b>${p.role}</b><span>Hoy en: ${D.places[p.place][0]}</span></button>`
+        : `<div class="panel"><b>${p.role}</b><br><span class="small dim">Suele estar en: ${D.places[p.place][0]}. Hoy no.</span></div>`;
+    }).join('')}`;
+  };
+
   // Quién está hoy en cada lugar de la ciudad.
   const baseLugar = screens.lugar;
   screens.lugar = () => {
@@ -96,7 +108,9 @@
     const save = UI.save;
     const ids = Object.keys(save.relationships);
     return `<h1>Relaciones</h1>${flashBox()}<h2>Gente</h2>
-      ${ids.length ? ids.map((id) => personButton(save, id)).join('') : '<p class="dim">Aún no conoces a nadie. Recorre los lugares de la ciudad.</p>'}
+      ${ids.length ? ids.map((id) => personButton(save, id)).join('') : '<p class="dim">Aún no conoces a nadie.</p>'}
+      ${whereabouts(save)}
+      ${save.pet ? `<h2>Tu perro</h2><div class="panel"><b>${esc(save.pet.name)}</b> <span class="small dim">· está en casa y te acompaña</span></div>` : ''}
       <button class="wide" data-act="ir" data-v="casa">Casa</button>
       <button class="wide" data-act="ir" data-v="dioses">Dioses</button>`;
   };

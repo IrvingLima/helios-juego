@@ -154,3 +154,6 @@ button[aria-pressed="true"] { border: 2px solid var(--gold); }
 .tarjeta { width: 100%; height: auto; border-radius: 10px; }
 .impacto { animation: impacto 0.4s ease-out; }
 @keyframes impacto { 0%, 30% { transform: translate(-7px, 2px); filter: brightness(2); } 55% { transform: translate(5px, -2px); filter: none; } 80% { transform: translate(-2px, 0); } }
+
+.why { display: block; font-size: 0.85rem; font-style: italic; }
+#app svg [data-act] { cursor: pointer; }

@@ -15,6 +15,16 @@
     return f.in <= 5 ? `<p class="small">${f.name} en ${D.cities[f.city].name}: ${f.in === 0 ? 'abierto ahora' : `faltan ${f.in} días`}.</p>` : '';
   };
 
+  // Ficha de la ciudad tocada en el mapa.
+  const picked = (save) => {
+    const entry = Object.entries(D.cities).find(([, c]) => c.name === ui.picked);
+    if (!entry) return '';
+    const [id, c] = entry;
+    const way = Object.values(D.routes).find((r) => r.ends.includes(id) && r.ends.includes(save.currentCityId));
+    return `<div class="panel"><b>${c.name}</b><br><span class="small">${id === save.currentCityId ? 'Estás aquí.' : way ? `Hay ruta directa: ${way.name}.` : 'No hay ruta directa desde aquí.'}</span></div>`;
+  };
+  actions.ciudadmapa = (v) => { ui.picked = v; UI.render(true); };
+
   screens.mapa = () => {
     const save = UI.save;
     const here = D.cities[save.currentCityId].pos;
@@ -26,9 +36,9 @@
     return `<h1>Mapa</h1>
       <div class="pottery"><div class="inner center"><svg viewBox="0 0 320 214" width="100%" role="img" aria-label="Mapa de Grecia con sus ciudades y rutas" fill="none" stroke="#15100c" stroke-width="2.5">
       <path d="M0 30q40 20 90 12t80 14q30 14 60-6t90-20"/><path d="${links}" stroke-dasharray="4 7"/>
-      ${Object.values(D.cities).filter((c) => !c.isle).map((c) => `<circle cx="${c.pos[0]}" cy="${c.pos[1]}" r="7"/><text x="${Math.min(c.pos[0] + 11, 262)}" y="${c.pos[1] - 6}" fill="#15100c" stroke="none" font-family="serif" font-size="15">${c.name}</text>`).join('')}
+      ${Object.values(D.cities).filter((c) => !c.isle).map((c) => `<g data-act="ciudadmapa" data-v="${c.name}"><circle cx="${c.pos[0]}" cy="${c.pos[1]}" r="16" fill="transparent" stroke="none"/><circle cx="${c.pos[0]}" cy="${c.pos[1]}" r="7"/><text x="${Math.min(c.pos[0] + 11, 262)}" y="${c.pos[1] - 6}" fill="#15100c" stroke="none" font-family="serif" font-size="15">${c.name}</text></g>`).join('')}
       ${city().isle ? '' : `<circle cx="${here[0]}" cy="${here[1]}" r="4" fill="#15100c"/>`}</svg></div></div>
-      <p>Estás en <b>${city().name}</b>. ${save.hero.gold} dracmas.</p>${flashBox()}${hpBar()}
+      <p>Estás en <b>${city().name}</b>. ${save.hero.gold} dracmas.</p>${picked(save)}${flashBox()}${hpBar()}
       <h2>Rutas desde aquí</h2>
       ${ways.map(([id, r]) => {
         const cost = W.fare(save, id);

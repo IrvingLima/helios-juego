@@ -40,7 +40,7 @@
   screens.casa = () => {
     const save = UI.save;
     const ids = Object.keys(save.party);
-    const party = `<h2>Compañía (${C.slots(save)} de ${C.MAX})</h2>${ids.length ? ids.map((id) => member(save, id)).join('') : '<p class="dim">Nadie va contigo todavía. Con vínculo 2 algunos se ofrecen.</p>'}
+    const party = `<h2>Compañía (${C.slots(save)} de ${C.MAX})</h2>${ids.length ? ids.map((id) => member(save, id)).join('') : `<p class="dim">${save.pet ? 'Ninguna persona va contigo todavía; tu perro no ocupa lugar.' : 'Nadie va contigo todavía.'} Con vínculo 2 algunos se ofrecen.</p>`}
       ${save.pet ? `<div class="panel"><b>${esc(save.pet.name)}</b><br><span class="small">${petLine(save)}</span></div>` : ''}`;
     // La pantalla base pone la puerta, el perro nuevo, el simposio y la repisa.
     return baseCasa().replace('<!--compania-->', party);
