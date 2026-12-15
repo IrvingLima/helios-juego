@@ -257,7 +257,7 @@
     const btn = (act, v, label, help, why) => `<button class="choice" data-act="${act}" data-v="${v}" ${why ? `disabled data-why="${why}"` : ''}><b>${label}</b><span>${help || ''}</span></button>`;
     if (a.dive && a.dive.city === city) {
       return `<h1>Bajo tierra</h1>${hpBar()}${flashBox()}<div class="panel"><p>Cámara ${a.dive.floor + 1} de 3. Llevas <b>${a.dive.pot} dracmas</b>.</p></div>
-        ${btn('bajar', '', 'Bajar a la siguiente', `${Math.round(CHANCE[a.dive.floor] * 100)} % · +${LOOT[a.dive.floor]} dracmas`)}${btn('salir', '', 'Salir con lo que llevas', '')}`;
+        ${btn('tumba_bajar', '', 'Bajar a la siguiente', `${Math.round(CHANCE[a.dive.floor] * 100)} % · +${LOOT[a.dive.floor]} dracmas`)}${btn('tumba_salir', '', 'Salir con lo que llevas', '')}`;
     }
     let main = '';
     if (p) {
@@ -288,8 +288,8 @@
       apply(p.play(s, +v));
     },
     tumba: (v) => apply(tombEnter(save(), v)),
-    bajar: () => apply(tombStep(save())),
-    salir: () => apply(tombOut(save())),
+    tumba_bajar: () => apply(tombStep(save())),
+    tumba_salir: () => apply(tombOut(save())),
     explorar: () => apply(explore(save())),
     santuario: (v) => {
       const s = save(), err = spend(s, v);
