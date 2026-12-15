@@ -44,8 +44,10 @@
     const hunts = Object.values(D.zones).filter((z) => z.city === id);
     const own = window.POLIS?.data[id];
     const god = c.god && D.gods[c.god] ? D.gods[c.god][0] : '';
-    return `<div class="panel rise ficha"><h3>${c.name}${c.region ? ` <span class="small dim">· ${c.region}</span>` : ''}</h3><p class="small">${c.note || ''}</p>
+    const fest = Object.values(D.festivals).filter((f) => f.city === id).map((f) => ({ ...f, in: W.festivalOpen(f, save.worldDay) ? 0 : (((f.day - save.worldDay) % D.festivalPeriod) + D.festivalPeriod) % D.festivalPeriod })).sort((a, b) => a.in - b.in)[0];
+    return `<div class="pottery ficha-banner">${ART.scene(id)}</div><div class="panel rise ficha"><h3>${c.name}${c.region ? ` <span class="small dim">· ${c.region}</span>` : ''}</h3><p class="small">${c.note || ''}</p>
       <p class="small">${god ? `Dios dominante: ${god}. ` : ''}Tu fama aquí: ${save.hero.doxaByCity[id] || 0}.${own ? ` Solo aquí: ${own.name.toLowerCase()}.` : ''}</p>
+      ${fest ? `<p class="small">Fiesta: ${fest.name}${fest.god && D.gods[fest.god] ? ` (${D.gods[fest.god][0]})` : ''}, ${fest.in === 0 ? 'abierta ahora' : `en ${fest.in} ${fest.in === 1 ? 'día' : 'días'}`}.</p>` : ''}
       ${hunts.length ? `<p class="small">Peligro: ${hunts.map((z) => `${z.name} (nv. ${z.level})`).join(' · ')}.</p>` : '<p class="small">Sin zonas de caza.</p>'}
       ${id === save.currentCityId ? '<p class="small"><b>Estás aquí.</b></p>' : ''}</div>
       ${ways.map(([rid, r]) => routeButton(save, rid, r)).join('')}${ways.length || id === save.currentCityId ? '' : plan(save, id)}`;
@@ -130,7 +132,7 @@
     const found = Object.entries(D.festivals).find(([, f]) => f.city === save.currentCityId && W.festivalOpen(f, save.worldDay));
     if (!found) return `${back}<h1>Festival</h1><p>Las fiestas han terminado. Volverán.</p>`;
     const [id, f] = found;
-    return `${back}<div class="pottery"><div class="inner center"><h1>${f.name}</h1><p>${D.cities[f.city].name}${f.god && D.gods[f.god] ? ` · en honor de ${D.gods[f.god][0]}` : ''}</p>${A.scene(f.city)}<div class="fiesta">${A.figure('lanza', 70)} ${A.figure('arco', 70)} ${A.figure('manto', 70)}</div></div></div>${dayLine()}${flashBox()}
+    return `${back}<div class="pottery"><div class="inner center"><h1>${f.name}</h1><p>${D.cities[f.city].name}${f.god && D.gods[f.god] ? ` · en honor de ${D.gods[f.god][0]}` : ''}</p>${A.scene(f.city)}${A.festival(f.god)}</div></div>${dayLine()}${flashBox()}
       <p class="small">Compites contra cinco rivales. Cada prueba, una vez.</p>
       ${Object.entries(D.contests).map(([c, [name, attrs]]) => `<button class="choice" data-act="competir" data-v="${id}:${c}" ${W.entered(save, id, c) || !save.actionBlocksLeft ? 'disabled' : ''}>
         <b>${f.tests?.[Object.keys(D.contests).indexOf(c)] || name}${W.entered(save, id, c) ? ' (hecha)' : ''}</b><span>Cuenta tu ${attrs.map((a) => D.attrs[a][0].toLowerCase()).join(' y ')} y tu nivel · 1 bloque</span></button>`).join('')}`;

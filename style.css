@@ -77,7 +77,7 @@ legend { font-family: var(--display); color: var(--gold); padding: 0; margin-bot
 #nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: var(--panel); border-top: 1px solid var(--line);
   padding: 0.25rem max(0.25rem, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 0.25rem) max(0.25rem, env(safe-area-inset-left)); }
 #nav[hidden] { display: none; }
-#nav button { flex: 1; max-width: 6.8rem; border: 0; background: none; padding: 0.25rem 0; font-size: clamp(11px, 0.68rem, 13px); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+#nav button { flex: 1; max-width: 6.8rem; border: 0; background: none; padding: 0.25rem 0; font-size: clamp(12px, 0.72rem, 13px); display: flex; flex-direction: column; align-items: center; gap: 2px; }
 #nav button[aria-current="page"] { color: var(--gold); font-weight: 700; }
 #status { position: fixed; top: calc(env(safe-area-inset-top) + 0.4rem); right: 0.6rem; z-index: 5; font-size: 0.8rem; pointer-events: none;
   background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.7rem; }
@@ -94,7 +94,7 @@ legend { font-family: var(--display); color: var(--gold); padding: 0; margin-bot
 .pottery .bar { background: #15100c55; }
 .pottery .bar.hp i { background: #15100c; }
 .item { display: flex; gap: 0.6rem; align-items: flex-start; }
-.r-comun { --rare: #bcae92; } .r-poco { --rare: #c08a4a; } .r-raro { --rare: #8fb6d6; } .r-epico { --rare: #b58be0; } .r-legendario { --rare: #f0c45c; }
+.r-comun { --rare: #d3c8ad; } .r-poco { --rare: #b8864b; } .r-raro { --rare: #6fa3c9; } .r-epico { --rare: #e0b956; } .r-legendario { --rare: #d9764d; }
 .item .ico { color: var(--rare); }
 .loot { border: 2px solid var(--rare, var(--line)); animation: flip 0.35s ease-out backwards; }
 .loot.r-poco { border-style: dashed; } .loot.r-raro { border-width: 3px; } .loot.r-epico { border-style: double; border-width: 5px; }
@@ -278,3 +278,49 @@ button.bond { display: flex; gap: 0.6rem; width: 100%; text-align: left; align-i
 html { overflow-x: clip; }
 small { font-size: max(0.85em, 12.5px); }
 .flow span { font-size: max(0.7rem, 12px); }
+
+/* Siluetas de figura negra: miniatura sobre barro y figura grande de cada dios. */
+.pot-mini { background: var(--clay); border-radius: 8px; padding: 2px 4px; }
+.godbig { display: flex; align-items: center; gap: 0.8rem; background: var(--clay); color: var(--bg); border-radius: 10px; padding: 0.5rem 0.8rem; margin: 0.4rem 0; }
+.godbig .small { color: var(--bg); }
+
+/* Objetos: baldosa con marco por rareza (hueso, bronce, azul egeo, dorado, terracota con greca). */
+.itile { position: relative; flex: none; width: 52px; height: 52px; display: grid; place-items: center; border: 2px solid var(--rare, var(--line)); border-radius: 9px; background: #15100c; color: var(--rare, var(--text)); overflow: hidden; }
+.r-poco .itile { border-style: dashed; } .r-raro .itile { border-width: 3px; } .r-epico .itile { border-style: double; border-width: 5px; box-shadow: 0 0 10px #e0b95655; }
+.r-legendario .itile { box-shadow: 0 0 14px #d9764d88; padding-bottom: 7px; }
+.r-legendario .itile::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: var(--greca) repeat-x center / auto 7px; filter: invert(48%) sepia(60%) saturate(900%) hue-rotate(335deg); }
+.rar { color: var(--rare); }
+.cmp { margin-top: 0.15rem; } .cmp .up, .cmp .down { display: inline-flex; align-items: center; gap: 0.15rem; margin-right: 0.5rem; font-weight: 700; } .cmp .up { color: #a9c47f; } .cmp .down { color: #e0866a; }
+.mats { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-size: 0.95rem; } .mats span { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+.altar { flex: none; background: var(--clay); border-radius: 8px; padding: 2px 4px; }
+.pottery .band { padding: 0.2rem 0.4rem; }
+
+.ficha-banner { margin-bottom: 0.4rem; } .ficha-banner .skyline { height: 52px; margin: 0; }
+
+/* Bloque 5: HUD fijo, huecos de equipo, atributos con barra, botones con coste a la derecha. */
+#hud { position: fixed; top: 0; left: 0; right: 0; z-index: 15; background: var(--panel); border-bottom: 1px solid var(--line); padding: calc(0.3rem + env(safe-area-inset-top)) 0.7rem 0.3rem; display: grid; gap: 0.25rem; }
+#hud[hidden] { display: none; }
+#hud .h-row { display: flex; align-items: center; gap: 0.6rem; } #hud .h-day { font-weight: 700; color: var(--gold); font-size: 0.9rem; white-space: nowrap; }
+#hud .h-suns { display: inline-flex; gap: 2px; margin-left: auto; } #hud .sun { color: #4a3b2c; line-height: 0; } #hud .sun.on { color: var(--gold); }
+#hud .h-num { display: inline-flex; align-items: center; gap: 0.2rem; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+#hud .h-bar { position: relative; flex: 1; height: 20px; border-radius: 6px; background: #15100c; border: 1px solid var(--line); overflow: hidden; }
+#hud .h-bar i { position: absolute; inset: 0 auto 0 0; transition: width 0.5s ease-out; } #hud .h-bar.hp i { background: #8a2b12; } #hud .h-bar.xp i { background: #8f7433; }
+#hud .h-bar b { position: relative; display: block; text-align: center; font-size: 0.78rem; line-height: 18px; color: var(--text); text-shadow: 0 1px 2px #000; font-variant-numeric: tabular-nums; }
+body.con-hud #app { padding-top: 4.6rem; }
+.attrbar { display: block; height: 5px; margin: 3px 12% 0; border-radius: 3px; background: #15100c; overflow: hidden; } .attrbar i { display: block; height: 100%; background: var(--gold); }
+.slotrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; text-align: center; } .slot { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; font-size: 0.8rem; line-height: 1.15; }
+.slot.empty .itile { opacity: 0.4; border-style: dashed; color: var(--dim, #a39a86); } .slot small { font-size: 0.8rem; }
+.itile.mini { width: 44px; height: 44px; border-width: 1px; } .itile.silhouette, .silhouette .itile { opacity: 0.4; }
+.conocer { display: flex; align-items: center; gap: 0.7rem; text-align: left; } .conocer .face { flex: none; background: var(--clay); border-radius: 8px; padding: 2px 4px; line-height: 0; } .conocer .who > span { display: block; font-weight: 400; }
+.silhouette { filter: grayscale(1) brightness(0.9); }
+button.wide:has(> .small) { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; text-align: left; }
+
+/* Bloque 6: bloqueo, golpe recibido, botín épico, corona de nivel, amanecer y visita divina. */
+.guard svg { animation: guardia 0.3s ease-out; } @keyframes guardia { 40% { filter: drop-shadow(0 0 10px #6fa3c9) brightness(1.3); transform: scale(1.07); } }
+.loot.r-epico, .loot.r-legendario { animation: botin 0.22s cubic-bezier(.2,1.6,.4,1) backwards, halo 1.6s ease-out 0.25s 2; }
+@keyframes halo { 40% { box-shadow: 0 0 26px 4px #d6a84e99; } }
+.levelup svg { animation: corona 0.7s cubic-bezier(.2,1.6,.4,1) backwards; } @keyframes corona { from { transform: scale(0.3) rotate(-25deg); opacity: 0; } }
+.alba { height: 0; position: relative; } .alba::before { content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(0deg, #d9764d, #d6a84e 40%, transparent 80%); animation: amanece 1.1s ease-out forwards; }
+@keyframes amanece { from { opacity: 0.55; } to { opacity: 0; } }
+.aparece .inner svg { animation: entra-dios 0.8s ease-out backwards; } @keyframes entra-dios { from { opacity: 0; transform: translateY(14px) scale(0.92); filter: brightness(2.5); } }

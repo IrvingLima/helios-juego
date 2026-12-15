@@ -61,6 +61,6 @@
   if (base) UI.screens.persona = () => {
     const p = DATA.people[UI.ui.person];
     const html = base();
-    return p ? html.replace('</h1>', `</h1><div class="pottery portrait-big">${ART.figure(p.figure, 130)}</div>`) : html;
+    return p ? html.replace('</h1>', `</h1><div class="pottery portrait-big">${ART.figure(ART.person(p), 130)}</div>`) : html;
   };
 })();

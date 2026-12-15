@@ -9,7 +9,7 @@
     const o = save.epic.omen;
     if (!o) return '';
     const [name, line] = D.omens[o.god];
-    return `<h2>Una señal</h2><div class="panel"><b>${name}</b><p>${esc(line)}</p>
+    return `<h2>Una señal</h2><div class="panel"><div style="display:flex;gap:.6rem;align-items:flex-start">${ART.figure('dios_' + o.god, 64)}<div><b>${name}</b><p>${esc(line)}</p></div></div>
       <button class="primary wide" data-act="epo_honrar" ${off(save.hero.gold >= 10)}>Honrarla <span class="small dim">(10 dracmas)</span></button>
       <button class="wide" data-act="epo_ignorar">Dejarla pasar</button></div>`;
   };

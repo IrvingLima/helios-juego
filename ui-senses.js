@@ -91,7 +91,7 @@
     const h = save.hero;
     const canvas = document.getElementById('tarjeta');
     if (!canvas) return;
-    const [emblem, figure] = await Promise.all([load(ART.emblem(h.emblem, 180)), load(ART.figure(h.figure, 300))]);
+    const [emblem, figure] = await Promise.all([load(ART.emblem(h.emblem, 180)), load(ART.hero(save, 300))]);
     const c = canvas.getContext('2d');
     const text = (t, y, size, color = '#eadfc6') => {
       c.fillStyle = color;

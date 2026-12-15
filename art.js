@@ -15,7 +15,6 @@
     persona: 'M12 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM5 21c0-10 14-10 14 0',
     vinculo: 'M9 12a5 5 0 1 0 .1 0M15 12a5 5 0 1 0 .1 0',
     album: 'M4 4h7v16H4ZM13 4h7v16h-7ZM6 8h3M15 8h3',
-    lanza: 'M12 9v13M12 2l3 4-3 4-3-4Z',
     arco: 'M7 3c12 4 12 14 0 18M7 3v18M3 12h16M16 9l3 3-3 3',
     espada: 'M12 2l2 3v10h-4V5ZM7 15h10M12 15v7',
     tridente: 'M12 3v18M6 4v5c0 5 12 5 12 0V4M10 5l2-3 2 3M4.500 6 6 3l1.500 3M16.500 6 18 3l1.500 3M9 19h6',
@@ -28,7 +27,41 @@
     yelmo: 'M5 16c0-7 3-11 7-11s7 4 7 11M5 16h14M5 16v4M19 16v4M12 5V3M12 9v7',
     espiga: 'M12 21V8M12 8c-3-1-4-4-4-6 3 1 4 3 4 6ZM12 8c3-1 4-4 4-6-3 1-4 3-4 6ZM12 13c-3-1-5-3-5-5 3 0 5 2 5 5ZM12 13c3-1 5-3 5-5-3 0-5 2-5 5Z',
     hogar: 'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-7 1 1 2 2 3-4ZM9.500 17a2.500 2.500 0 0 0 5 0',
+    kopis: 'M5 20l4-4M7 22l-3-3M9 16c0-6 6-11 12-12-1 6-6 12-12 12Z',
+    hacha: 'M12 3v18M12 6C6 4 3 7 4 11c3 1 6 0 8-2M12 6c6-2 9 1 8 5-3 1-6 0-8-2',
+    aspis: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7l3 5-3 5-3-5ZM3 12h18',
+    pelta: 'M3 10c0-4 4-6 9-4 5-2 9 0 9 4-2-1-4-1-5 1-1 3-1 6-4 9-3-3-3-6-4-9-1-2-3-2-5-1Z',
+    mimbre: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM5.500 7l13 10M5.500 17l13-10M12 3v18',
+    egida: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 10.500a1.500 1.500 0 1 0 .1 0M16 10.500a1.500 1.500 0 1 0 .1 0M8 16c2 2 6 2 8 0',
+    coraza: 'M7 4l5 2 5-2 4 4-3 3v9H6v-9L3 8ZM9 11c1 3 5 3 6 0M12 6v14',
+    linotorax: 'M7 4l5 2 5-2 4 4-3 3v9H6v-9L3 8ZM6 14h12M6 17h12M9 11v3M15 11v3',
+    tunica: 'M8 4c1 2 7 2 8 0l5 4-3 3-2-1v11H8V10l-2 1-3-3ZM8 15h8',
+    clamide: 'M6 4h12l3 16-9-3-9 3ZM9 4c0 3 6 3 6 0',
+    vellocino: 'M5 8c-2 2-2 5 0 7l-1 4 4-2c3 2 5 2 8 0l4 2-1-4c2-2 2-5 0-7-1-3-5-4-7-2-3-2-6-1-7 2ZM9 11v3M13 11v3M16 10v3',
+    diente: 'M12 3c4 0 6 3 5 7-1 5-3 11-5 11s-4-6-5-11c-1-4 1-7 5-7ZM9 8c2 1 4 1 6 0',
+    nudo: 'M12 12c-3-5-9-5-9 0s6 5 9 0c3-5 9-5 9 0s-6 5-9 0Z',
+    ojo: 'M2 12c4-6 16-6 20 0-4 6-16 6-20 0ZM12 8.500a3.500 3.500 0 1 0 .1 0M12 11a1 1 0 1 0 .1 0',
+    petaso: 'M3 14c0-2 4-3 9-3s9 1 9 3c0 2-4 3-9 3s-9-1-9-3ZM8 11c0-5 8-5 8 0M3 8l4 2M21 8l-4 2',
+    cinto: 'M2 9h20v6H2ZM10 9v6h4V9M5 12h2M17 12h2',
+    velo: 'M5 4c4-2 10-2 14 0-1 6 1 11 3 16-5-2-9-2-10 0-1-2-5-2-10 0 2-5 4-10 3-16ZM9 8c1 3 5 3 6 0',
+    frasco: 'M9 3h6M10 3v6L5 19c-1 2 0 3 2 3h10c2 0 3-1 2-3l-5-10V3M8 15h8',
+    pluma: 'M20 3C10 3 5 9 5 15l-2 6M5 15c4 0 10-2 12-8M8 18c3 0 9-2 12-10',
+    manzana: 'M12 8c-6-3-9 2-8 7 1 4 4 6 8 6s7-2 8-6c1-5-2-10-8-7ZM12 8c0-3 1-5 3-6M13 5c2 0 3 1 4 1',
+    bronce: 'M3 17l3-8h12l3 8ZM8 9l-2 8M16 9l2 8',
+    piel: 'M4 6l4 2 4-3 4 3 4-2-1 6 1 6-4 2-4-2-4 2-4-2 1-6ZM9 12h6',
+    colmillo: 'M7 4c-2 8 2 15 11 17-5-3-6-10-4-17ZM7 4h7',
+    hierba: 'M12 21V9M12 12c-5 0-7-4-7-8 5 0 7 3 7 8ZM12 15c5 0 7-3 7-7-5 0-7 3-7 7Z',
+    dracma: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 9h8M8 15h8M12 9v6',
+    llave: 'M8 2.500a4.500 4.500 0 1 0 .1 0ZM11 10.500 20 19M16 15l3-2.500M18 17l2.500-2',
+    caballo: 'M8 21c0-5 1-8 4-11-1-2-1-4 0-6l3 3c3 0 5 2 6 5l-4 2-2-1-1 8ZM12 4l1-2M16 8l1 1',
+    lanza: 'M12 22V10M12 2l4 7-4 2-4-2ZM9 22h6',
+    sube: 'M12 20V5M6 11l6-6 6 6',
+    sol: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',
+    baja: 'M12 4v15M6 13l6 6 6-6',
   };
+  // Un icono propio por objeto; si no hay, el del hueco.
+  const ITEM_ICON = {"fresno": "lanza", "arco": "arco", "xifos": "espada", "corintia": "lanza", "kopis": "kopis", "istmo": "lanza", "cuero": "tunica", "linotorax": "linotorax", "coraza": "coraza", "clamide": "clamide", "armadura_glauco": "coraza", "vellocino": "vellocino", "mimbre": "mimbre", "pelta": "pelta", "aspis": "aspis", "egida": "egida", "escudo_memnon": "egida", "diente": "diente", "nudo": "nudo", "ojo": "ojo", "petaso": "petaso", "cinto_hector": "cinto", "velo_casandra": "velo", "nepente": "frasco", "cinto_hipolita": "hacha", "pluma_apolo": "pluma", "manzana_hesperides": "manzana"};
+  const itemIcon = (id, slot) => ITEM_ICON[id] || { arma: 'espada', armadura: 'coraza', escudo: 'aspis', amuleto: 'ojo' }[slot];
   const icon = (name, size = 24) =>
     `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
 
@@ -61,8 +94,14 @@
     manto: BODY + '<path d="M22 22c-9 9-12 28-12 45l8-3 6 4 5-6 1-22 4-17-6-2Z"/><path d="M19 9c6-6 18-6 24 0l-7 1c-3-3-8-3-10 0Z"/><path d="M46 14h2v57h-2ZM44 14c0-5 8-5 8 0h-2c0-2-4-2-4 0Z"/>'
       + BODY_CUTS + cut('M22 26c-5 10-8 24-8 36M26 30c-2 10-5 20-5 32M23 23l10 6M13 62l5-2 6 3 4-4'),
   };
-  const figure = (name, height = 96) =>
-    `<svg height="${height}" width="${height * 0.833}" viewBox="0 0 60 72" fill="#15100c" aria-hidden="true">${FIGURES[name]}</svg>`;
+  // Las figuras de persona, dios y héroe las dibuja figuras.js (cuerpo de perfil + atributos).
+  const FIG = () => root.FIG;
+  if (FIG()) for (const k of ['lanza', 'arco', 'manto']) FIGURES[k] = FIG().human(FIG().SPECS[k]);
+  const figure = (name, height = 96) => (FIG() && FIG().SPECS[name] ? FIG().svg(FIG().SPECS[name], height)
+    : `<svg height="${height}" width="${height * 0.833}" viewBox="0 0 60 72" fill="#15100c" aria-hidden="true">${FIGURES[name]}</svg>`);
+  const person = (p) => (FIG() ? FIG().forPerson(p) : p.figure);
+  const hero = (save, height = 110) => (FIG() ? FIG().svg(FIG().forHero(save.hero, save.inventory), height) : figure(save.hero.figure, height));
+  const chargePath = (charge) => ICONS[charge];
 
   // Enemigos, mirando hacia la izquierda (hacia tu héroe).
   const FOES = {
@@ -88,7 +127,7 @@
   };
   // Los rivales usan las figuras de héroe, mirando hacia ti.
   const foe = (name, height = 96) =>
-    `<svg height="${height}" width="${height * 0.833}" viewBox="0 0 60 72" fill="#15100c" aria-hidden="true">${FOES[name] || `<g transform="translate(60 0) scale(-1 1)">${FIGURES[name]}</g>`}</svg>`;
+    `<svg height="${height}" width="${height * 0.77}" viewBox="0 -6 60 78" fill="#15100c" aria-hidden="true">${FOES[name] || `<g transform="translate(60 0) scale(-1 1)">${FIGURES[name]}</g>`}</svg>`;
 
   // Banda ilustrada de cada lugar de la ciudad (360 x 74).
   const col = (x) => `<path d="M${x} 12h22v4h-4l-1 50h4v4h-20v-4h4l-1-50h-4Z"/>` + cut(`M${x + 9} 20v42M${x + 13} 20v42`);
@@ -114,5 +153,5 @@
     <path d="M104 24h40l-20-11ZM108 12h0M107 24h4v-1h-4ZM109 23h3v-9h-3ZM118 23h3v-12h-3ZM127 23h3v-12h-3ZM136 23h3v-9h-3Z"/>
     <path d="M0 84q15-6 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" fill="none" stroke="#c0633c" stroke-width="2"/></svg>`;
 
-  root.ART = { icon, emblem, figure, foe, skyline, band };
+  root.ART = { itemIcon, icon, emblem, figure, person, hero, chargePath, foe, skyline, band };
 })(this);

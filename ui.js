@@ -3,6 +3,7 @@
   const D = DATA, E = ENGINE, A = ART, H = HUNT, W = WORLD;
   const app = document.getElementById('app');
   const nav = document.getElementById('nav');
+  const hud = document.getElementById('hud');
   const status = document.getElementById('status');
 
   const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -169,7 +170,7 @@
 
   function heroBlock(s) {
     const h = s.hero;
-    return `<div class="pottery"><div class="herocard">${A.figure(h.figure, 110)}<div>
+    return `<div class="pottery"><div class="herocard">${A.hero(s, 130)}<div>
       <h2>${esc(h.name)}</h2><p>${D.lineages[h.lineage][0]} de ${D.origins[h.origin][0]}<br>${h.paths.map((p) => D.paths[p][0]).join(' y ')}</p>
       ${h.emblem.motto ? `<p><i>«${esc(h.emblem.motto)}»</i></p>` : ''}</div>${A.emblem(h.emblem, 64)}</div></div>`;
   }
@@ -183,6 +184,16 @@
       ${hpBar()}
       <p class="small">${patron ? `Favor de ${D.gods[save.patron][0]}: ${patron.favour} (${patron.rank})` : 'Sin dios patrón'}</p>
       ${h.pendingDrafts ? `<button class="primary wide" data-act="ir" data-v="draft">Elegir mejora de nivel (${h.pendingDrafts})</button>` : ''}`;
+  }
+
+  // Barra fija de arriba: día y estación, bloques como soles, vida con números, dracmas, kleos, nivel y experiencia.
+  function hudHtml() {
+    const s = H.stats(save), h = save.hero, n = save.actionBlocksLeft;
+    const suns = Array.from({ length: E.BLOCKS }, (_, i) => `<span class="sun ${i < n ? 'on' : ''}">${A.icon('rosa', 17)}</span>`).join('');
+    return `<div class="h-row"><span class="h-day">Día ${save.worldDay} · ${E.season(save.worldDay)}</span><span class="h-suns" role="img" aria-label="${n} de ${E.BLOCKS} bloques de acción">${suns}</span>
+      <span class="h-num" title="Dracmas">${A.icon('dracma', 16)} ${h.gold}</span><span class="h-num" title="Kleos">${A.icon('laurel', 16)} ${h.kleos}</span></div>
+      <div class="h-row"><span class="h-bar hp" role="img" aria-label="Vida ${s.hp} de ${s.maxHp}"><i style="width:${Math.round((100 * s.hp) / s.maxHp)}%"></i><b>Vida ${s.hp} / ${s.maxHp}</b></span>
+      <span class="h-bar xp" role="img" aria-label="Nivel ${h.level}, experiencia ${h.xp} de ${E.xpNext(h.level)}"><i style="width:${Math.round((100 * h.xp) / E.xpNext(h.level))}%"></i><b>Nv ${h.level} · ${h.xp} XP</b></span></div>`;
   }
 
   function hpBar() {
@@ -278,7 +289,7 @@
     let body = Object.keys(D.actions).filter((k) => D.actions[k].place === ui.place && E.available(save, k)).map(actionButton).join('');
     if (ui.place === 'templos') {
       const cost = E.offerCost(save);
-      body += Object.entries(D.gods).map(([id, [n, domain, note, sym]]) => `<div class="panel"><div class="god">${A.icon(sym, 36)}<div><b>${n}</b><br>
+      body += Object.entries(D.gods).map(([id, [n, domain, note, sym]]) => `<div class="panel"><div class="god">${A.altar(id, 84)}<div><b>${n}</b><br>
         <span class="dim small">${domain}. ${save.currentCityId === 'corinto' || !/Istmo|Acrocorinto|Corinto/.test(note) ? note : `Tiene altar en ${city().name}.`}</span><br><span class="small">Favor ${save.gods[id].favour} · ${save.gods[id].rank}</span></div></div>
         <button class="wide" data-act="ofrenda" data-v="${id}" ${save.actionBlocksLeft && save.hero.gold >= cost ? '' : 'disabled'}>Ofrenda a ${n} <span class="dim small">(${cost} dracmas, 1 bloque)</span></button></div>`).join('');
     }
@@ -299,7 +310,7 @@
 
   screens.amanecer = () => {
     const r = save.report;
-    return `<h1>Amanecer del día ${r.day}</h1>
+    return `<div class="alba" aria-hidden="true"></div><h1>Amanecer del día ${r.day}</h1>
       <div class="panel rise"><h3>Ingresos</h3><p>Tu casa rinde <b>${r.income} dracmas</b>.</p>${r.unused ? flavor(r.unused === 1 ? 'Quedó 1 bloque sin usar. No pasa nada.' : `Quedaron ${r.unused} bloques sin usar. No pasa nada.`) : ''}</div>
       <div class="panel rise"><h3>Noticias</h3>${r.news.map((n) => `<p>${esc(n)}</p>`).join('')}</div>
       <div class="panel rise"><h3>Mensaje</h3><p>${esc(r.message)}</p></div>
@@ -316,13 +327,27 @@
   const signed = (n, pct) => `${n > 0 ? '+' : ''}${pct ? Math.round(n * 100) + ' %' : n}`;
   const STAT = { atk: 'ataque', def: 'defensa', hp: 'vida', crit: 'crítico', dodge: 'esquiva' };
   const weaponIcon = (id, name) => (/arco/i.test(name) ? 'arco' : /lanza/i.test(name) ? 'lanza' : /xifos|kopis|espada/i.test(name) ? 'espada' : /tridente/i.test(name) ? 'tridente' : 'martillo');
+  // Frente a lo que llevas puesto en el mismo hueco: flecha, signo y cifra, en palabras además de color.
+  function compare(inst) {
+    const [, slot] = D.items[inst.id];
+    const worn = save.inventory.find((i) => i.uid !== inst.uid && H.isWorn(save, i.uid) && D.items[i.id][1] === slot);
+    if (!worn) return '';
+    const a = H.itemStats(inst), b = H.itemStats(worn);
+    const parts = Object.keys(STAT).map((k) => {
+      const d = (a[k] || 0) - (b[k] || 0);
+      if (!d) return '';
+      const n = k === 'crit' || k === 'dodge' ? `${Math.round(Math.abs(d) * 100)} %` : Math.abs(d);
+      return `<span class="${d > 0 ? 'up' : 'down'}">${A.icon(d > 0 ? 'sube' : 'baja', 12)} ${d > 0 ? '+' : '−'}${n} ${STAT[k]}</span>`;
+    }).filter(Boolean);
+    return `<div class="cmp small">Frente a ${D.items[worn.id][0]}: ${parts.join(' ') || '<span class="dim">igual</span>'}</div>`;
+  }
   function itemLine(inst) {
     const [name, slot, rarity] = D.items[inst.id];
     const s = H.itemStats(inst);
     const text = Object.entries(s).filter(([, v]) => v).map(([k, v]) => `${STAT[k]} ${signed(v, k === 'crit' || k === 'dodge')}`).join(', ');
     const set = Object.values(D.sets).find((x) => x.items.includes(inst.id));
-    return `<div class="item r-${rarity}">${A.icon(slot === 'arma' ? weaponIcon(inst.id, name) : { armadura: 'columnas', escudo: 'escudo', amuleto: 'rosa' }[slot], 28)}<div>
-      <b>${name}${inst.plus ? ' +' + inst.plus : ''}</b><br><span class="small">${D.rarities[rarity][0]} · ${D.slots[slot]} · ${text}</span>
+    return `<div class="item r-${rarity}"><span class="itile">${A.icon(A.itemIcon(inst.id, slot), 34)}</span><div>
+      <b>${name}${inst.plus ? ' +' + inst.plus : ''}</b><br><span class="small"><b class="rar">${D.rarities[rarity][0]}</b> · ${D.slots[slot]} · ${text}</span>${compare(inst)}
       ${set ? `<br><span class="small dim">${set.name}: ${set.text}</span>` : ''}${D.history?.[inst.id] ? `<br><span class="small dim">${D.history[inst.id].map(esc).join(' ')}</span>` : ''}</div></div>`;
   }
 
@@ -357,7 +382,7 @@
     const f = ui.fight;
     return `<h1>${f.title || D.zones[f.zone].name}</h1>
       <div class="pottery arena"><div class="fighters">
-        <div id="me">${A.figure(save.hero.figure, 110)}<div class="bar hp"><i id="hp-me" style="width:${(100 * f.start) / f.maxHp}%"></i></div><span id="pop-me" class="pop"></span><b id="n-me" class="hpn">${f.start} / ${f.maxHp}</b></div>
+        <div id="me">${A.hero(save, 110)}<div class="bar hp"><i id="hp-me" style="width:${(100 * f.start) / f.maxHp}%"></i></div><span id="pop-me" class="pop"></span><b id="n-me" class="hpn">${f.start} / ${f.maxHp}</b></div>
         <div id="foe"><span id="foe-art"></span><div class="bar hp"><i id="hp-foe" style="width:100%"></i></div><span id="pop-foe" class="pop"></span><b id="n-foe" class="hpn"></b></div>
       </div>
       <div id="controls"><div class="row speeds">${[1, 2, 3].map((n) => `<button data-act="velocidad" data-v="${n}" aria-pressed="${settings.speed === n}">×${n}</button>`).join('')}<button data-act="saltar">Saltar</button></div></div></div>
@@ -396,6 +421,8 @@
       animate(`pop-${target}`, 'go');
       animate(ev.who === 'h' ? 'me' : 'foe', ev.who === 'h' ? 'lunge-r' : 'lunge-l');
       if (ev.type === 'hit' || ev.type === 'crit') animate(target, 'flash');
+      if (ev.type === 'block') { animate(target, 'guard'); tone([330, 262]); }
+      if (ev.who !== 'h' && (ev.type === 'hit' || ev.type === 'crit')) animate('me', 'shake');
       if (ev.type === 'crit') { animate(target, 'shake'); wait = 750; tone([180, 120]); }
       else if (ev.type === 'hit') tone([ev.who === 'h' ? 220 : 160]);
       else if (ev.type === 'heal') tone([523, 659]);
@@ -421,7 +448,7 @@
   }
 
   function lootCard(l, n) {
-    if (l.kind === 'mat') return `<div class="panel loot" style="animation-delay:${n * 0.08}s">${D.materials[l.id][0]} ×${l.n}</div>`;
+    if (l.kind === 'mat') return `<div class="panel loot" style="animation-delay:${n * 0.08}s"><span class="item"><span class="itile">${A.icon(l.id, 28)}</span><b>${D.materials[l.id][0]} ×${l.n}</b></span></div>`;
     const inst = save.inventory.find((x) => x.uid === l.uid);
     return `<div class="panel loot r-${l.rarity}" style="animation-delay:${n * 0.08}s">${l.fresh ? '<b class="seal">Nuevo</b>' : ''}${itemLine(inst || { id: l.id, plus: 0 })}
       ${inst && !H.isWorn(save, l.uid) ? `<button class="wide" data-act="equipar" data-v="${l.uid}">Equipar</button>` : ''}</div>`;
@@ -457,6 +484,7 @@
     $('fight-end').innerHTML = summary();
     ui.fight.over = true;
     tone(ui.fight.levelUp ? [392, 494, 587, 784] : ui.fight.win ? [440, 587, 740] : [220, 165]);
+    if (ui.fight.loot?.some((l) => l.rarity === 'epico' || l.rarity === 'legendario')) setTimeout(() => tone([330, 415, 523, 659, 831]), 450);
   }
 
   screens.draft = () => {
@@ -482,13 +510,18 @@
     const card = (i, label) => `<div class="panel">${itemLine(i)}<button class="wide" data-act="equipar" data-v="${i.uid}">${label}</button></div>`;
     return `<h2>Combate</h2><div class="stats"><div><b>${s.atk}</b><span>ataque</span></div><div><b>${s.def}</b><span>defensa</span></div><div><b>${s.maxHp}</b><span>vida</span></div>
         <div><b>${Math.round(s.crit * 100)} %</b><span>crítico</span></div><div><b>${Math.round(s.dodge * 100)} %</b><span>esquiva</span></div></div>
+      <h2>Huecos</h2><div class="slotrow">${Object.entries(D.slots).map(([slot, name]) => {
+        const it = save.inventory.find((i) => H.isWorn(save, i.uid) && D.items[i.id][1] === slot);
+        const r = it ? D.items[it.id][2] : '';
+        return `<div class="slot ${it ? 'r-' + r : 'empty'}"><span class="itile">${A.icon(it ? A.itemIcon(it.id, slot) : A.itemIcon('', slot), 30)}</span><small>${it ? D.items[it.id][0] : name + ': vacío'}</small></div>`;
+      }).join('')}</div>
       <h2>Build</h2><div class="panel">${H.traits(save).map((t) => `<p><b>${D.traits[t][0]}.</b> <span class="small">${D.traits[t][1]}</span></p>`).join('')}
         ${H.synergies(save).map((id) => `<p class="synergy"><b>${D.synergies[id][0]}.</b> ${D.synergies[id][3]}</p>`).join('')}
         ${Object.entries(D.sets).filter(([id]) => H.hasSet(save, id)).map(([, x]) => `<p class="synergy"><b>${x.name}.</b> ${x.text}</p>`).join('')}</div>
       ${save.hero.titles.length ? `<h2>Títulos</h2><div class="panel">${save.hero.titles.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
       <h2>Equipado</h2>${save.inventory.filter((i) => H.isWorn(save, i.uid)).map((i) => card(i, 'Quitar')).join('') || '<p class="dim">Nada puesto.</p>'}
-      <h2>Bolsa</h2><p class="small">${Object.entries(D.materials).map(([k, [n]]) => `${n}: ${save.materials[k]}`).join(' · ')}</p>
-      ${bag.map((i) => card(i, 'Equipar')).join('') || '<p class="dim">La bolsa no tiene equipo.</p>'}`;
+      <h2>Bolsa</h2><p class="mats">${Object.entries(D.materials).map(([k, [n]]) => `<span>${A.icon(k, 18)} ${n} ${save.materials[k]}</span>`).join('')}</p>
+      ${Object.entries(D.slots).map(([slot, name]) => { const mine = bag.filter((i) => D.items[i.id][1] === slot); return mine.length ? `<h3>${name} (${mine.length})</h3>${mine.map((i) => card(i, 'Equipar')).join('')}` : ''; }).join('') || '<p class="dim">La bolsa no tiene equipo.</p>'}`;
   }
 
   screens.mercado = () => {
@@ -497,10 +530,10 @@
     return `<button data-act="ir" data-v="ciudad">Volver a la ciudad</button><h1>Mercado de ${city().name}</h1><p class="dim">${city().note}</p><p><b>${save.hero.gold} dracmas</b></p>${flashBox()}
       <h2>Vender</h2>
       ${bag.some((i) => D.items[i.id][2] === 'comun' && !i.plus) ? '<button class="wide" data-act="vender" data-v="comunes">Vender todos los comunes sin equipar</button>' : ''}
-      ${Object.entries(D.materials).filter(([k]) => save.materials[k]).map(([k, [n]]) => `<button class="wide" data-act="vender" data-v="${k}">Vender ${n.toLowerCase()} (${save.materials[k]}) por ${Math.round(save.materials[k] * H.matPrice(save, k))}</button>`).join('')}
+      ${Object.entries(D.materials).filter(([k]) => save.materials[k]).map(([k, [n]]) => `<button class="wide" data-act="vender" data-v="${k}">${A.icon(k, 18)} Vender ${n.toLowerCase()} (${save.materials[k]}) por ${Math.round(save.materials[k] * H.matPrice(save, k))}</button>`).join('')}
       ${bag.map((i) => `<div class="panel">${itemLine(i)}<button class="wide" data-act="vender" data-v="${i.uid}">Vender por ${H.price(save, i)}</button></div>`).join('')}
       <h2>Comprar</h2>
-      ${wares.map((id) => `<div class="panel">${D.materials[id] ? `<b>${D.materials[id][0]}</b>${id === 'hierba' ? '<br><span class="small">Devuelven media vida.</span>' : ''}` : itemLine({ id, plus: 0 })}
+      ${wares.map((id) => `<div class="panel">${D.materials[id] ? `<span class="item"><span class="itile">${A.icon(id, 28)}</span><b>${D.materials[id][0]}</b></span>${id === 'hierba' ? '<br><span class="small">Devuelven media vida.</span>' : ''}` : itemLine({ id, plus: 0 })}
         <button class="wide" data-act="comprar" data-v="${id}" ${save.hero.gold >= H.buyPrice(save, id) ? '' : 'disabled'}>Comprar por ${H.buyPrice(save, id)}</button></div>`).join('')}`;
   };
 
@@ -508,7 +541,7 @@
     const h = save.hero;
     const last = save.lastExportDay;
     return `<h1>Personaje</h1>${heroBlock(save)}${stats()}
-      <h2>Atributos</h2><div class="stats">${Object.entries(D.attrs).map(([k, [n]]) => `<div><b>${h.attributes[k]}</b><span>${n}</span></div>`).join('')}</div>
+      <h2>Atributos</h2><div class="stats">${Object.entries(D.attrs).map(([k, [n]]) => `<div><b>${h.attributes[k]}</b><span>${n}</span><i class="attrbar"><i style="width:${Math.min(100, h.attributes[k] * 10)}%"></i></i></div>`).join('')}</div>
       ${h.historyText ? `<div class="panel">${esc(h.historyText)}</div>` : ''}
       ${gearBlock()}
       <h2>Crónica</h2><div class="panel">${save.chronicle.slice(-8).reverse().map((c) => `<p>${esc(c)}</p>`).join('')}</div>
@@ -520,9 +553,10 @@
   };
 
   screens.album = () => {
-    const entry = (known, ico, name, hint) => `<div class="panel god">${known ? A.icon(ico, 32) : `<span class="silhouette">${A.icon(ico, 32)}</span>`}
-      <div><b>${known ? name : 'Sin descubrir'}</b><br><span class="dim small">${hint}</span></div></div>`;
-    const gods = Object.entries(D.gods).map(([id, g]) => [save.gods[id].favour > 0, g[3], g[0], save.gods[id].favour > 0 ? g[1] : 'Haz una ofrenda en los templos.']);
+    const glyph = (known, ico) => (/^dios_/.test(ico) ? `<span class="${known ? 'portrait' : 'portrait silhouette'}">${A.figure(ico, 48)}</span>` : `<span class="${known ? 'itile mini' : 'itile mini silhouette'}">${A.icon(ico, 28)}</span>`);
+    const entry = (known, ico, name, hint) => `<div class="panel god">${glyph(known, ico)}
+      <div><b>${known ? name : '???'}</b><br><span class="dim small">${hint}</span></div></div>`;
+    const gods = Object.entries(D.gods).map(([id, g]) => [save.gods[id].favour > 0, 'dios_' + id, g[0], save.gods[id].favour > 0 ? g[1] : 'Haz una ofrenda en los templos.']);
     const went = (n) => city().name === n || Object.keys(save.atlas?.seen || {}).some((id) => D.cities[id]?.name === n) || save.chronicle.some((c) => c.includes(`Llega a ${n} `));
     const seen = went('Argos');
     const places = [[true, 'muralla', 'Corinto', 'Ciudad de dos puertos.'], [save.done.includes('peirene'), 'anfora', 'Fuente Pirene', 'Algo se cuenta junto a la puerta.'], [seen, 'barco', 'Argos', seen ? 'Ciudad de Hera y de caballos.' : 'Al final de un camino.'],
@@ -532,16 +566,17 @@
       const b = save.bestiary[id];
       return [!!b?.kills, e[6], e[0], !b ? 'Se esconde en alguna zona.' : !b.kills ? 'Visto, sin vencer.' : `Vencidos: ${b.kills}. ${b.kills >= 3 ? `Debilidad: ${e[8]} Le haces un 15 % más.` : `Su debilidad se revela al vencer ${3 - b.kills} más.`}`];
     });
-    const gear = Object.entries(D.items).map(([id, i]) => [save.found.includes(id), 'anfora', i[0], D.rarities[i[2]][0]]);
+    const gear = Object.entries(D.items).map(([id, i]) => [save.found.includes(id), A.itemIcon(id, i[1]), i[0], D.rarities[i[2]][0]]);
     for (const [id, [name, text]] of Object.entries(D.pantheon)) gods.push([MYTH.has(save, id), 'templo', name, MYTH.has(save, id) ? D.verbs[id] : text]);
     for (const [id, s] of Object.entries(D.secrets)) gods.push([MYTH.found(save, id), 'luna', s.name, MYTH.found(save, id) ? s.boon : 'Alguien lo recuerda todavía.']);
     const all = [...gods, ...places, ...beasts, ...gear];
     return `<h1>Álbum</h1><p>${all.filter((x) => x[0]).length} de ${all.length} descubiertos</p>
-      <h2>Dioses</h2>${gods.map((x) => entry(...x)).join('')}<h2>Lugares</h2>${places.map((x) => entry(...x)).join('')}
-      <h2>Bestiario</h2>${beasts.map((b) => `<div class="panel god"><span class="${b[0] ? 'portrait' : 'portrait silhouette'}">${A.foe(b[1], 48)}</span>
-        <div><b>${b[0] ? b[2] : 'Sin descubrir'}</b><br><span class="dim small">${b[3]}</span></div></div>`).join('')}
-      <h2>Equipo</h2>${gear.map((x) => entry(...x)).join('')}`;
+      ${(() => { const n = (l) => `${l.filter((x) => x[0]).length}/${l.length}`; album.n = n; return ''; })()}<h2>Dioses (${album.n(gods)})</h2>${gods.map((x) => entry(...x)).join('')}<h2>Lugares (${album.n(places)})</h2>${places.map((x) => entry(...x)).join('')}
+      <h2>Bestiario (${album.n(beasts)})</h2>${beasts.map((b) => `<div class="panel god"><span class="${b[0] ? 'portrait' : 'portrait silhouette'}">${A.foe(b[1], 48)}</span>
+        <div><b>${b[0] ? b[2] : '???'}</b><br><span class="dim small">${b[3]}</span></div></div>`).join('')}
+      <h2>Equipo (${album.n(gear)})</h2>${gear.map((x) => entry(...x)).join('')}`;
   };
+  const album = {};
 
   screens.ajustes = () => {
     const group = (label, key, opts) => `<fieldset><legend>${label}</legend><div class="chips">${opts.map(([v, n]) => choice('ajuste', `${key}:${v}`, String(settings[key]) === String(v), n)).join('')}</div></fieldset>`;
@@ -583,6 +618,9 @@
     if (forced) ui.screen = forced;
     app.innerHTML = screens[ui.screen]();
     nav.hidden = !!forced || !IN_GAME.includes(ui.screen);
+    hud.hidden = nav.hidden || !save;
+    if (!hud.hidden) hud.innerHTML = hudHtml();
+    document.body.classList.toggle('con-hud', !hud.hidden);
     nav.innerHTML = NAV.map(([v, n, i]) => `<button data-act="ir" data-v="${v}" ${ui.screen === v || (v === 'ciudad' && CITY.includes(ui.screen)) || (v === 'relaciones' && ui.screen === 'persona') ? 'aria-current="page"' : ''}>${A.icon(i)}${n}</button>`).join('');
     explain();
     window.FX?.after(app, before, ui.screen, save);

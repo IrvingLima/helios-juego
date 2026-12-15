@@ -23,7 +23,7 @@
         const i = G.rankIndex(save, id);
         const next = D.ranks[i + 1];
         const boons = d.boons.filter((b) => D.boons[b]?.[0] === id);
-        return `<div class="panel"><div class="god" style="display:flex;gap:0.6rem">${A.icon(sym, 36)}<div><h2 style="margin:0">${name}</h2><span class="small dim">${domain}${save.patron === id ? ' · tu patrón' : ''}</span></div></div>
+        return `<div class="panel"><div class="god" style="display:flex;gap:0.6rem">${A.figure('dios_' + id, 84)}<div><h2 style="margin:0">${name}</h2><span class="small dim">${domain}${save.patron === id ? ' · tu patrón' : ''}</span></div></div>
           <p><b>${D.ranks[i][1]}</b> · ${g.favour} de favor</p>
           <div class="bar"><i style="width:${next ? Math.min(100, (100 * g.favour) / next[2]) : 100}%"></i></div>
           <p class="small">${next ? `${next[1]}: ${next[2]} de favor${next[0] === 'campeon' && !d.feats.includes(id) ? ` y una hazaña: ${D.champion[id][1]}` : ''}.` : 'No hay rango más alto por ahora.'}</p>
@@ -76,7 +76,7 @@
     const beat = Math.min(ui.beat, lines.length - 1);
     const done = ui.beat >= lines.length - 1;
     const sym = D.gods[c.god][3];
-    return `<div class="pottery"><div class="inner center">${A.icon(sym, 96)}<h1>${godName(c.god)}</h1></div></div>
+    return `<div class="pottery aparece"><div class="inner center">${A.figure('dios_' + c.god, 150)}<h1>${godName(c.god)}</h1></div></div>
       ${lines.slice(0, beat + 1).map((l, i) => `<p class="center ${i === beat ? 'rise' : 'dim'}">${l}</p>`).join('')}
       ${!done ? '<button class="primary wide" data-act="latido">Seguir</button><button class="wide" data-act="saltarceremonia">Saltar la ceremonia</button>'
         : c.kind === 'campeon' ? '<button class="primary wide" data-act="visita" data-v="ok">Aceptar el honor</button>'

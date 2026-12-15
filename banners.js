@@ -56,6 +56,21 @@
     agrigento: () => land() + temple(30, 46, 0.8) + temple(150, 36, 1.1) + temple(270, 48, 0.75) + olive(118) + olive(240),
     cumas: () => sea() + p('M0 84V50l40-14 50 16 30-24 40 20 20 36Z') + p('M60 84V66c0-16 30-16 30 0v18Z') + cut('M66 84V68c0-9 18-9 18 0v16') + p('M200 84q60-10 140 0Z') + lyre(250, 40) + sun(320, 34),
   });
+  // Las nueve que faltaban, y Corinto con su Acrocorinto, su templo, sus dos puertos y Pegaso.
+  const palm = (x) => line(`M${x} 84q6-24 0-44`, 3) + p(`M${x} 40c-10-2-18 4-22 10 8-2 14-4 22-4ZM${x} 40c10-2 18 4 22 10-8-2-14-4-22-4ZM${x} 40c-6-8-6-16 0-20 6 4 6 12 0 20Z`);
+  const pyramid = (x, w, h) => p(`M${x} 84l${w / 2}-${h} ${w / 2} ${h}Z`) + cut(`M${x + w / 2} ${84 - h}v${h}`);
+  const apple = (x, y) => `<circle cx="${x}" cy="${y}" r="3.500"/>`;
+  Object.assign(SCENES, {
+    corinto: () => sea(86) + mount(-30, 220, 68) + temple(58, 8, 0.65) + wall(236, 70, 62) + ship(290, 52, 0.7) + horse(176, 50) + p('M214 56c8-16 20-18 28-14-8 2-12 6-14 14Z') + cut('M60 30h28'),
+    eea: () => sea() + p('M20 84q150-52 320 0Z') + p('M148 54V34h56v20ZM142 35l34-16 34 16Z') + cut('M156 54V40h10v14') + boar(224, 62) + boar(264, 66) + tree(70, 56) + tree(98, 62) + ship(310, 54, 0.6),
+    ogigia: () => sea() + p('M30 84q150-58 300 0Z') + cut('M150 84V62c0-20 50-20 50 0v22M158 84V64c0-14 34-14 34 0v20') + vine(86) + vine(272) + sun(310, 30) + line('M120 70q10-8 20 0', 2),
+    aia: () => land() + tree(180, 30) + p('M168 40c-10 4-10 14 0 18 10-4 10-14 0-18Z') + cut('M163 46v8M168 44v12M173 46v8') + line('M196 84c26-6 24-20 0-24s-22-16 2-20', 4) + p('M200 36c8-6 18-4 20 2l-4 4-10-1Z') + wall(260, 90, 62) + mount(10, 110, 40),
+    menfis: () => land('M0 90V78q180-8 360 0v12Z') + pyramid(20, 90, 52) + pyramid(110, 70, 40) + p('M300 82V32l6-10 6 10v50Z') + sun(236, 34) + sea(88),
+    temiscira: () => land() + horse(60, 50) + horse(150, 54) + p('M250 40c0-6 8-8 16-4 8-4 16-2 16 4-4-2-8-2-10 2-1 6-1 10-6 16-5-6-5-10-6-16-2-4-6-4-10-2Z') + p('M300 84l22-34 22 34Z') + cut('M322 50v34'),
+    hiperborea: () => land() + mount(-20, 160, 52) + mount(190, 180, 58) + cut('M20 60l12-8 12 8M240 58l14-10 14 10') + sun(180, 30) + lyre(278, 40) + tree(70, 62),
+    etiopia: () => land() + sun(80, 34) + palm(190) + palm(240) + palm(290) + p('M30 84l22-30 22 30Z') + cut('M52 54v30'),
+    hesperides: () => land() + mount(-20, 120, 60) + tree(200, 30) + [188, 200, 212, 194, 206].map((x, i) => apple(x, 44 + (i % 2) * 8)).join('') + line('M170 84c28-8 28-20 0-24', 4) + p('M168 56c-8-2-12 4-8 8l8-2Z') + olive(280) + olive(320),
+  });
   function at_(x) { return `<g transform="translate(${x} 30)"><circle cx="12" cy="8" r="6"/><path d="M6 16h12l4 16 8 6-3 4-11-6-3-8-4 12 6 14h-5l-8-13-2 13H-4l5-18Z"/></g>`; }
 
   const generic = ART.skyline;

@@ -6,11 +6,7 @@
   const back = '<button data-act="ir" data-v="ciudad">Volver a la ciudad</button>';
   const bar = (have, n) => `<div class="bar"><i style="width:${(100 * have) / n}%"></i></div>`;
 
-  // Quirón tiene cuerpo de caballo.
-  const figure = A.figure;
-  A.figure = (name, size) => (name === 'centauro'
-    ? `<svg viewBox="0 0 64 80" width="${size}" height="${size * 1.25}" fill="#15100c" aria-hidden="true"><circle cx="27" cy="11" r="7"/><path d="M22 14l-3 10 10 0 3-9ZM20 20h13l4 20-4 4H20l-3-12ZM33 23l15 8-2 4-15-6ZM18 40c14-4 30-4 36 4 4 6 2 12-2 14l3 18h-5l-6-16-10 1-2 15h-5l-1-16-4 1-7 16h-5l6-19c-3-7-3-13 2-18ZM54 43c8 2 9 12 5 20-1-8-3-12-7-13Z"/><path d="M50 14l-6 40h3l6-40Z"/></svg>`
-    : figure(name, size));
+  // Quirón tiene cuerpo de caballo (lo dibuja figuras.js).
   if (D.people.quiron) D.people.quiron.figure = 'centauro';
 
   // ---- historia y gestas ----

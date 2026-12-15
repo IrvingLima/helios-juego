@@ -38,6 +38,22 @@
   const RIVERS = [[[21.3, 39.6], [21.45, 39.1], [21.35, 38.75], [21.15, 38.35]], [[22.3, 37.45], [21.95, 37.58], [21.62, 37.62], [21.35, 37.6]], [[21.7, 39.75], [22.1, 39.6], [22.4, 39.68], [22.65, 39.9]], [[22.75, 37.3], [22.45, 37.05], [22.65, 36.8]]];
   const AREAS = [['Macedonia', 22.6, 41.05], ['Tracia', 25.2, 41.25], ['Tesalia', 21.95, 39.45], ['Peloponeso', 22.1, 37.22], ['Jonia', 28.4, 38.25], ['Caria', 28.3, 37.3], ['Magna Grecia', 16.0, 40.8], ['Sicilia', 14.3, 37.55], ['Mar Jónico', 18.6, 37.4], ['Mar Egeo', 25.1, 38.75], ['Creta', 24.8, 34.85]];
   const SOON = [];
+  // Mares (en cursiva, entre las olas) y monstruos marinos de figura negra.
+  const SEAS = [['Mar de Creta', 25.4, 34.6], ['Mar Tirreno', 13.9, 40.1], ['Mar de Libia', 21.0, 34.65]];
+  const MONSTERS = [
+    [19.1, 37.05, '<path d="M0 22q8-14 16 0t16 0 14-8" fill="none" stroke="#15100c" stroke-width="5" stroke-linecap="round"/><path d="M45 14l9-7 2 6-5 4ZM12 14l3-6 3 6ZM24 14l3-6 3 6Z"/><circle cx="51" cy="11" r="1.200" fill="#c0633c"/>'],
+    [27.1, 35.15, '<path d="M0 20c10-16 34-16 44-2l9-9v16l-9-5c-10 12-34 10-44 0Z"/><path d="M20 6c-3-5 3-7 2-12M24 6c0-5 6-6 5-11" fill="none" stroke="#15100c" stroke-width="2"/><circle cx="38" cy="16" r="1.500" fill="#c0633c"/>'],
+    [25.5, 38.95, '<path d="M0 8c0-6 5-9 10-8l5-4 2 4c4 1 6 4 5 8l-6 3c0 6-3 12-7 16-3-8-4-12-9-11Z"/><path d="M10 28c-8 4-6 10 2 8 8-2 8 4 14 2-4 0-4-6-10-6Z"/><circle cx="14" cy="4" r="1.200" fill="#c0633c"/>'],
+  ];
+  // Tamaño de cada ciudad: m = muralla (capital), t = templo (santuario), p = puerto; el resto, pueblo.
+  const TIER = { atenas: 'm', corinto: 'm', esparta: 'm', tebas: 'm', troya: 'm', cnoso: 'm', rodas: 'm', siracusa: 'm', mileto: 'm', efeso: 'm', argos: 'm', micenas: 'm',
+    delfos: 't', olimpia: 't', delos: 't', epidauro: 't', tegea: 't', megara: 'p', calcis: 'p', maronea: 'p', yolco: 'p', halicarnaso: 'p', mitilene: 'p', quios: 'p', cumas: 'p', tarento: 'p', crotona: 'p', lemnos: 'p', agrigento: 't' };
+  const GLYPH = {
+    m: '<path fill-rule="evenodd" d="M-8 7V-4h3v2h3v-2h4v2h3v-2h3V7Zm6 0V3a2 2 0 0 1 4 0v4Z"/>',
+    t: '<path d="M-8-2 0-8l8 6ZM-7-1h14v2H-7ZM-6 2h2v5h-2ZM-1 2h2v5h-2ZM4 2h2v5H4ZM-8 7h16v1.500H-8Z"/>',
+    p: '<path d="M-8 1h16l-3 6H-5ZM-1 1V-8h2v9ZM1.500-7c5 1 6 4 5 7H1.500Z"/>',
+    n: '<circle r="5"/>',
+  };
 
   const at = (id) => (GEO[id] ? P(GEO[id][0], GEO[id][1]) : null);
   // Curva de una ruta: las marítimas se arquean más.
@@ -53,14 +69,18 @@
     const waves = Array.from({ length: 152 }, (_, i) => `M${(i % 19) * 70 + (Math.floor(i / 19) % 2) * 35},${Math.floor(i / 19) * 92 + 40}q6,-6 12,0t12,0`).join('');
     return `<defs><radialGradient id="perg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#e3cfa4"/><stop offset="0.7" stop-color="#d3b47f"/><stop offset="1" stop-color="#a98752"/></radialGradient></defs>
       <rect width="${W}" height="${H}" fill="url(#perg)"/>
+      <g fill="#7a5a2c" opacity="0.14"><ellipse cx="180" cy="150" rx="120" ry="60"/><ellipse cx="1040" cy="90" rx="150" ry="50"/><ellipse cx="700" cy="600" rx="170" ry="70"/><ellipse cx="1200" cy="380" rx="90" ry="70"/><ellipse cx="90" cy="560" rx="110" ry="50"/></g>
+      <g fill="none" stroke="#6b4a22" stroke-width="0.8" opacity="0.16">${Array.from({ length: 46 }, (_, i) => `<path d="M${(i * 211) % W},${(i * 97) % H}q18,-9 40,2t36,-4"/>`).join('')}</g>
       <path class="olas" d="${waves}" fill="none" stroke="#5d6f68" stroke-width="1.4" opacity="0.55"/>
       <path d="${LAND.join('')}" fill="#c0633c" stroke="#15100c" stroke-width="${s(2)}" stroke-linejoin="round"/>
       <g fill="#15100c" opacity="0.10">${speck}</g>
+      <g fill="#2f4a52" font-family="serif" font-style="italic" letter-spacing="${s(3)}" opacity="0.7" font-size="${s(17)}" text-anchor="middle">${SEAS.map(([n, lo, la]) => { const [x, y] = P(lo, la); return `<text x="${x}" y="${y}">${n}</text>`; }).join('')}</g>
+      <g fill="#15100c" opacity="0.78">${MONSTERS.map(([lo, la, d]) => { const [x, y] = P(lo, la); return `<g transform="translate(${x} ${y})">${d}</g>`; }).join('')}</g>
       <g fill="#15100c">${PEAKS.map(([lo, la]) => { const [x, y] = P(lo, la); return `<path d="M${x - 9},${y + 5}l9,-13 9,13h-4l-5,-7 -5,7Z"/>`; }).join('')}</g>
       <g fill="none" stroke="#3f5e66" stroke-width="${s(2)}" stroke-linecap="round">${RIVERS.map((r) => `<path d="M${r.map(([a, b]) => P(a, b)).join(' L')}"/>`).join('')}</g>
       <g font-family="serif" font-style="italic" fill="#3b2a1a" opacity="0.75" font-size="${s(16)}" text-anchor="middle">${AREAS.map(([n, lo, la]) => { const [x, y] = P(lo, la); return `<text x="${x}" y="${y}">${n}</text>`; }).join('')}</g>
       <g fill="#3b2a1a" opacity="0.5" font-family="serif" font-size="${s(12)}">${SOON.map(([n, lo, la]) => { const [x, y] = P(lo, la); return `<circle cx="${x}" cy="${y}" r="${s(3)}"/><text x="${x + 6}" y="${y + 4}">${n}</text>`; }).join('')}</g>
-      <g transform="translate(1242 640)" fill="none" stroke="#15100c" stroke-width="2"><circle r="34"/><circle r="26" stroke-dasharray="3 4"/><path d="M0-46L8-8 46 0 8 8 0 46-8 8-46 0-8-8Z" fill="#15100c"/><circle r="4" fill="#d6a84e"/><text y="-52" text-anchor="middle" fill="#15100c" stroke="none" font-family="serif" font-size="16">N</text></g>`;
+      <text x="1242" y="578" text-anchor="middle" font-family="serif" font-weight="700" font-size="20" fill="#15100c">N</text><g transform="translate(1242 640)" fill="none" stroke="#15100c" stroke-width="2"><circle r="34"/><circle r="26" stroke-dasharray="3 4"/><path d="M0-46L8-8 46 0 8 8 0 46-8 8-46 0-8-8Z" fill="#15100c"/><circle r="4" fill="#d6a84e"/><text y="-52" text-anchor="middle" fill="#15100c" stroke="none" font-family="serif" font-size="16">N</text></g>`;
   }
 
   // Zoom 1: el mundo entero. Zoom 2.6: la región, con todos los nombres.
@@ -80,10 +100,10 @@
     }).join('');
     const towns = Object.keys(GEO).filter((id) => D.cities[id]).map((id) => {
       const [x, y] = at(id), [, , dx, dy, anchor] = GEO[id];
-      const label = zoom >= 2 || known.includes(id) || id === here || id === picked;
+      const label = zoom >= 2 || known.includes(id) || (zoom >= 1 && ['m', 't'].includes(TIER[id])) || id === here || id === picked;
       return `<g data-act="ciudadmapa" data-v="${id}" role="button" aria-label="${D.cities[id].name}"><circle cx="${x}" cy="${y}" r="${s(17)}" fill="transparent"/>
         ${id === picked ? `<circle cx="${x}" cy="${y}" r="${s(12)}" fill="none" stroke="#15100c" stroke-width="${s(2.5)}"/>` : ''}
-        <circle cx="${x}" cy="${y}" r="${s(id === here ? 7 : 5)}" fill="${id === here ? '#d6a84e' : visited.has(id) ? '#15100c' : '#eadfc6'}" stroke="#15100c" stroke-width="${s(2)}"/>
+        <g transform="translate(${x} ${y}) scale(${s(id === here ? 1.45 : 1.15)})" fill="${id === here ? '#d6a84e' : visited.has(id) ? '#15100c' : '#eadfc6'}" stroke="#15100c" stroke-width="1.400" stroke-linejoin="round">${GLYPH[TIER[id] || 'n']}</g>
         ${id === here ? `<circle class="aqui" cx="${x}" cy="${y}" r="${s(12)}" fill="none" stroke="#8a2b12" stroke-width="${s(3)}"/>` : ''}
         ${label ? `<text x="${x + s(dx)}" y="${y + s(dy)}" text-anchor="${anchor || 'start'}" font-family="serif" font-weight="700" font-size="${s(14)}" fill="#15100c" stroke="#eadfc6" stroke-width="${s(3)}" paint-order="stroke">${D.cities[id].name}</text>` : ''}</g>`;
     }).join('');

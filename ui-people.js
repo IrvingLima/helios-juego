@@ -5,7 +5,7 @@
 
   const back = '<button data-act="ir" data-v="ciudad">Volver a la ciudad</button>';
   const off = (cond) => (cond ? '' : 'disabled');
-  const portrait = (id) => `<span class="portrait">${A.figure(D.people[id].figure, 56)}</span>`;
+  const portrait = (id) => `<span class="portrait">${A.figure(A.person(D.people[id]), 56)}</span>`;
 
   const personButton = (save, id) => {
     const p = D.people[id];

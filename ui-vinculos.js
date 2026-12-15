@@ -47,7 +47,7 @@
   const card = (id) => {
     const s = save(), p = D.people[id], b = s.relationships[id], lv = P.level(s, id);
     const next = D.bondSteps[lv];
-    return `<button class="bond" data-act="persona" data-v="${id}"><span class="face">${A.figure(p.figure, 36)}</span><span class="who"><b>${p.name}</b> <span class="small dim">${p.role}</span>
+    return `<button class="bond" data-act="persona" data-v="${id}"><span class="face">${A.figure(A.person(p), 36)}</span><span class="who"><b>${p.name}</b> <span class="small dim">${p.role}</span>
       <span class="bar"><i style="width:${b.score}%"></i></span>
       <span class="small">${bondName(lv)} · ${next ? `faltan ${next - b.score} para ${BOND[lv].toLowerCase()}` : 'vínculo completo'}</span>
       <span class="chips">${today(id)}</span></span></button>`;
@@ -67,7 +67,7 @@
       <h2>En ${D.cities[s.currentCityId].name}</h2>${here.map(card).join('') || '<p class="dim">Aún no conoces a nadie aquí.</p>'}
       ${unmet.map((id) => {
         const p = D.people[id];
-        return P.present(s, id) ? `<button class="choice" data-act="conocer" data-v="${id}"><b>Conocer a ${p.name}</b><span>${p.role} · ahora en: ${D.places[P.placeNow(s, id)][0]}</span></button>`
+        return P.present(s, id) ? `<button class="choice conocer" data-act="conocer" data-v="${id}"><span class="face silhouette">${A.figure(A.person(p), 40)}</span><span class="who"><b>Conocer a ${p.name}</b><span>${p.role} · ahora en: ${D.places[P.placeNow(s, id)][0]}</span></span></button>`
           : `<div class="panel small dim">${p.name} (${p.role.toLowerCase()}) hoy no está.</div>`;
       }).join('')}
       <button class="wide" data-act="ir" data-v="entreno">Entrenar con gente de aquí</button>
@@ -109,8 +109,8 @@
     const needsFeat = next?.[0] === 'campeon' && !d.feats.includes(id);
     const goal = !next ? 'Rango máximo.' : needsFeat && g.favour >= next[2] ? `Solo falta la hazaña: ${D.champion[id][1]}.` : `Faltan ${next[2] - g.favour} de favor para ser ${next[1].toLowerCase()}${needsFeat ? `, y la hazaña: ${D.champion[id][1]}` : ''}.`;
     const why = s.curse ? 'Cargas una mancha: purifícate antes.' : g.offeredToday ? 'Hoy ya le ofreciste. Vuelve mañana.' : !s.actionBlocksLeft ? 'Sin bloques: duerme.' : `Necesitas ${cost} dracmas.`;
-    return `<details class="panel godcard" data-god="${id}" ${ui.god === id ? 'open' : ''}><summary><span class="icon">${A.icon(sym, 30)}</span><span class="who"><b>${name}</b><span class="small dim">${D.ranks[i][1]} · ${g.favour} de favor${s.patron === id ? ' · tu patrón' : ''}</span><span class="bar"><i style="width:${Math.min(100, (100 * g.favour) / 700)}%"></i></span></span></summary>
-      <p class="small dim">${domain}.</p>
+    return `<details class="panel godcard" data-god="${id}" ${ui.god === id ? 'open' : ''}><summary><span class="icon pot-mini">${A.figure('dios_' + id, 52)}</span><span class="who"><b>${name}</b><span class="small dim">${D.ranks[i][1]} · ${g.favour} de favor${s.patron === id ? ' · tu patrón' : ''}</span><span class="bar"><i style="width:${Math.min(100, (100 * g.favour) / 700)}%"></i></span></span></summary>
+      <div class="godbig">${A.figure('dios_' + id, 150)}<div>${A.icon(sym, 28)}<p class="small dim">${domain}.</p></div></div>
       ${ladder(g.favour, RANK_NEED, RANK_NAME)}
       <p><b>${goal}</b></p>
       <h3>Cómo ganar su favor</h3><ul class="small">
