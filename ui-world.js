@@ -180,7 +180,7 @@
     },
     encargo: (v) => {
       const c0 = W.board(UI.save).find((x) => x.id === v);
-      if (c0?.type === 'caza' && H.risk(UI.save, c0.zone).label === 'desesperado' && !confirm('Este encargo es desesperado para ti. ¿Ir igualmente?')) return;
+      if (c0?.type === 'caza' && H.risk(UI.save, c0.zone).label === 'desesperado' && !UI.ask('Este encargo es desesperado para ti. ¿Ir igualmente?')) return;
       const res = W.takeContract(UI.save, v);
       if (!res.ok || !res.fights) return apply(res);
       persist();
@@ -201,7 +201,7 @@
     entrar: () => apply(W.enterRuin(UI.save)),
     salir: () => apply(W.leaveRuin(UI.save)),
     bajar: () => {
-      if (W.ruinOdds(UI.save) < 0.55 && !confirm('Este piso es desesperado. ¿Bajar igualmente?')) return;
+      if (W.ruinOdds(UI.save) < 0.55 && !UI.ask('Este piso es desesperado. ¿Bajar igualmente?')) return;
       const res = W.descend(UI.save);
       if (!res.ok) return apply(res);
       persist();

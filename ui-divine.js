@@ -111,7 +111,7 @@
     },
     evresp: (v) => apply(G.resolve(UI.save, v)),
     granofrenda: (v) => apply(G.bigOffering(UI.save, v)),
-    consagrar: (v) => { if (confirm('Cambiar de patrón te cuesta la mitad del favor del anterior. ¿Seguro?')) apply(G.consecrate(UI.save, v)); },
+    consagrar: (v) => { if (UI.ask('Cambiar de patrón te cuesta la mitad del favor del anterior. ¿Seguro?')) apply(G.consecrate(UI.save, v)); },
     invocar: () => apply(G.invoke(UI.save)),
     oraculo: () => apply(G.oracle(UI.save)),
   });

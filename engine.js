@@ -1,7 +1,7 @@
 // Reglas y guardado. Sin DOM: se prueba con `node test.js`.
 (function (root) {
   const DATA = typeof module !== 'undefined' ? require('./regions.js') : root.DATA;
-  const VERSION = 22;
+  const VERSION = 23;
   const BLOCKS = 4;
   const SLOTS = 3;
   // MIGRATIONS[n] convierte una partida de versión n a n+1.
@@ -78,6 +78,9 @@
   const stage20 = () => ({ diary: { pages: [] } });
   // Etapa 20: diario del viajero. Las ciudades ya pisadas no se apuntan hacia atrás: solo la actual.
   MIGRATIONS[21] = (old) => ({ ...stage20(), ...old, version: 22 });
+  // Aspecto del héroe (rasgos de figura combinables).
+  const normalizeLook = (l) => Object.fromEntries(Object.entries(DATA.looks).map(([k, [, o]]) => [k, l && Object.hasOwn(o, l[k]) ? l[k] : Object.keys(o)[0]]));
+  MIGRATIONS[22] = (old) => ({ ...old, version: 23, hero: { ...old.hero, look: normalizeLook() } });
 
   const deity = () => (typeof module !== 'undefined' ? require('./divine.js') : root.DIVINE);
 
@@ -192,6 +195,7 @@
         doxaByCity: { corinto: draft.origin === 'corinto' ? 2 : 0 },
         emblem: { field: draft.field, charge: draft.charge, motto: draft.motto.trim().slice(0, 40) },
         figure: draft.figure,
+        look: normalizeLook(draft.look),
         historyText: draft.history.trim().slice(0, 240),
       },
       patron: draft.patron,
@@ -366,6 +370,7 @@
       isObj(h.doxaByCity) && isObj(h.emblem) && Object.hasOwn(DATA.fields, h.emblem.field) &&
       Object.hasOwn(DATA.charges, h.emblem.charge) && isStr(h.emblem.motto) &&
       Object.hasOwn(DATA.figures, h.figure) && isStr(h.historyText) &&
+      isObj(h.look) && Object.entries(DATA.looks).every(([k, [, o]]) => Object.hasOwn(o, h.look[k])) &&
       (s.patron === 'ninguno' || Object.hasOwn(DATA.gods, s.patron)) &&
       isObj(s.gods) && Object.keys(DATA.gods).every((id) => isObj(s.gods[id]) && isNum(s.gods[id].favour) && isNum(s.gods[id].offeredToday) && DATA.ranks.some((r) => r[0] === s.gods[id].rank) && isNum(s.gods[id].attention)) &&
       isObj(s.relationships) && Object.values(s.relationships).every((r) => isObj(r) && isStr(r.name) && isNum(r.score) && isStrList(r.reasons)) &&
@@ -639,11 +644,11 @@
         storage.setItem(key(slot), JSON.stringify(save));
       },
       previous(slot) { return tryParse(storage.getItem(prev(slot))); },
-      remove(slot) { [key(slot), prev(slot), `${key(slot)}.v1`, `${key(slot)}.v2`, `${key(slot)}.v3`, `${key(slot)}.v4`, `${key(slot)}.v5`, `${key(slot)}.v6`, `${key(slot)}.v7`, `${key(slot)}.v8`, `${key(slot)}.v9`, `${key(slot)}.v10`, `${key(slot)}.v11`, `${key(slot)}.v12`, `${key(slot)}.v13`, `${key(slot)}.v14`, `${key(slot)}.v15`, `${key(slot)}.v16`, `${key(slot)}.v17`, `${key(slot)}.v18`, `${key(slot)}.v19`, `${key(slot)}.v20`, `${key(slot)}.v21`].forEach((k) => storage.removeItem(k)); },
+      remove(slot) { [key(slot), prev(slot), ...Array.from({ length: VERSION }, (_, i) => `${key(slot)}.v${i + 1}`)].forEach((k) => storage.removeItem(k)); },
     };
   }
 
-  const ENGINE = { VERSION, BLOCKS, SLOTS, MIGRATIONS, rng, xpNext, attributes, newSave, doAction, offer, offerCost, hooks, season, sleep, welcome, addXp, available, parse, store };
+  const ENGINE = { VERSION, BLOCKS, SLOTS, MIGRATIONS, rng, xpNext, attributes, newSave, doAction, offer, offerCost, hooks, season, sleep, welcome, addXp, available, parse, store, normalizeLook };
   if (typeof module !== 'undefined') module.exports = ENGINE;
   else root.ENGINE = ENGINE;
 })(this);

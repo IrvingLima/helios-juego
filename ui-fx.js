@@ -52,6 +52,7 @@
           box.scrollTop = dot.cy.baseVal.value * k - box.clientHeight / 2;
         }
       }
+      if (screen === 'tarjeta' && UI.ui.nace) { UI.ui.nace = false; if (!still()) app.querySelector('.pottery')?.classList.add('nace'); }
       last = { screen, ...now };
     },
   };

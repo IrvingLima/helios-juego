@@ -77,7 +77,7 @@
       const foe = kind === 'labor' ? D.labors[id].foe : D.sagas[id].acts[S.picks(UI.save, id).length].options[i][2].fight;
       const chance = Math.round(DUEL.odds(UI.save, foe, 'reto') * 100);
       const risk = UI.save.config.muerte === 'legado' ? 'Si caes, MUERES y te sucede un heredero.' : 'Si caes, lo pagas caro.';
-      if (!confirm(`Duelo contra ${D.enemies[foe][0]}: ganas el ${chance} % de las veces. ${risk} ¿Empezar?`)) return;
+      if (!UI.ask(`Duelo contra ${D.enemies[foe][0]}: ganas el ${chance} % de las veces. ${risk} ¿Empezar?`)) return;
       const res = S.challenge(UI.save, v);
       if (!res.ok) return apply(res);
       persist();

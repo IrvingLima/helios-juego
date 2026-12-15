@@ -89,7 +89,7 @@
   const HORSE = p('M8 44c0-8 8-10 18-10h12c4 0 6 3 6 6l1 8-3 3-1 9 3 6v3h-5l-3-8-3-6H22l-2 14 3 6v3h-5l-3-8-1-14-5 6-3 4-2-2 4-9Z')
     + p('M42 40l6-4 4 6-6 4Z') + p('M5 40c-6 2-7 12-3 20l2-1c-2-7-1-13 4-15Z') + cut('M14 40c4 4 10 6 18 4M30 46v10M22 44v8M38 52l2 8M16 56l4 8');
   const centaur = (s) => HORSE + `<g transform="translate(14 14) scale(.78)">${TORSO.busto + ARM_BACK + ARM_FRONT + (s.hand ? OBJ[s.hand] : '') + HEAD[s.head || 'bare'] + EYE + (s.beard ? BEARD : '')}</g>`;
-  const svg = (spec, h = 96) => `<svg height="${h}" width="${h * 0.77}" viewBox="0 -6 60 78" fill="#15100c" aria-hidden="true">${spec.centaur ? centaur(spec) : human(spec)}</svg>`;
+  const svg = (spec, h = 96) => `<svg height="${h}" width="${h * 0.77}" viewBox="0 -6 60 78" fill="${spec.fill || '#15100c'}" aria-hidden="true">${spec.line ? (spec.centaur ? centaur(spec) : human(spec)).replaceAll('#c0633c', spec.line) : spec.centaur ? centaur(spec) : human(spec)}</svg>`;
 
   const SPECS = {
     lanza: { robe: 'corto', head: 'helm', hand: 'spear', off: 'shield' }, arco: { robe: 'corto', head: 'bun', hand: 'bow', off: 'quiver' }, manto: { robe: 'manto', head: 'hat', hand: 'staff' },
@@ -115,16 +115,28 @@
   ];
   const forPerson = (p) => { const r = (p.role || '').toLowerCase(); const hit = ROLES.find(([re]) => re.test(r)); return hit && p.figure !== 'arco' ? hit[1] : p.figure; };
   // El héroe se dibuja con lo que lleva puesto: arma, escudo con su emblema y yelmo si lleva armadura.
+  // Rasgos elegidos: sustituyen lo que trae la figura; «auto» deja lo de su camino.
+  const TONES = { negro: '#15100c', tierra: '#3b2417', egeo: '#14283a', vino: '#3a1418' };
+  const LINES = { terracota: '#c0633c', oro: '#d6a84e', azul: '#6fa3c9', hueso: '#eadfc6' };
+  const look = (base, l = {}) => {
+    const s = { ...base };
+    if (l.head && l.head !== 'auto') s.head = l.head;
+    if (l.beard === 'si') s.beard = true; else if (l.beard === 'no') delete s.beard;
+    if (l.robe && l.robe !== 'auto') s.robe = l.robe;
+    if (TONES[l.tone]) s.fill = TONES[l.tone];
+    if (LINES[l.line]) s.line = LINES[l.line];
+    return s;
+  };
   function forHero(hero, inventory, path) {
     const worn = (slot) => (inventory || []).find((i) => i.uid === hero.equipment?.[slot]);
     const nameOf = (it) => (it && root.DATA && root.DATA.items[it.id] ? root.DATA.items[it.id][0] : '').toLowerCase();
-    const base = { ...SPECS[path || hero.figure] };
+    const base = look(SPECS[path || hero.figure], hero.look);
     const w = nameOf(worn('arma'));
     if (w) { base.hand = /arco/.test(w) ? 'bow' : /lanza|pica|jabalina/.test(w) ? 'spear' : 'sword'; if (base.hand === 'bow') base.off = 'quiver'; else if (base.off === 'quiver') delete base.off; }
     if (worn('escudo')) { base.off = 'shield'; if (hero.emblem && root.ART) base.emblem = root.ART.chargePath(hero.emblem.charge); } else if (base.off === 'shield') delete base.off;
     if (worn('armadura') && base.head !== 'helm') base.head = 'helm';
     return base;
   }
-  const api = { human, svg, SPECS, forPerson, forHero };
+  const api = { human, svg, SPECS, forPerson, forHero, look };
   if (typeof module !== 'undefined') module.exports = api; else root.FIG = api;
 })(this);

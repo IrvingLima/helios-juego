@@ -94,15 +94,15 @@
     bestia: () => fightThen(R.attackBeast(UI.save)),
     guerra: (v) => {
       if (v === 'luchar') return fightThen(R.warAct(UI.save, v));
-      if (v === 'sabotear' && !confirm('Sabotear puede ponerte precio. ¿Seguro?')) return;
+      if (v === 'sabotear' && !UI.ask('Sabotear puede ponerte precio. ¿Seguro?')) return;
       apply(R.warAct(UI.save, v));
     },
     pujar: act(R.bid),
     unirse: act(R.joinGuild),
-    dejar: () => { if (confirm('Se pierden los puntos de la temporada. ¿Dejar la hetairia?')) apply(R.leaveGuild(UI.save)); },
+    dejar: () => { if (UI.ask('Se pierden los puntos de la temporada. ¿Dejar la hetairia?')) apply(R.leaveGuild(UI.save)); },
     barco: () => apply(R.buyShip(UI.save, ui.ship)),
     carga: (v) => { const [m, c] = v.split(':'); apply(R.sendCargo(UI.save, m, c)); },
-    robar: () => { if (confirm('Robar tiene consecuencias. ¿Seguro?')) apply(R.rob(UI.save)); },
+    robar: () => { if (UI.ask('Robar tiene consecuencias. ¿Seguro?')) apply(R.rob(UI.save)); },
     juicio: act(R.trial),
   });
 

@@ -61,6 +61,21 @@
       artemisa: ['Artemisa', 'Caza, bosques, lo indómito', 'Acepta campeones, nunca consortes.', 'luna'],
     },
     figures: { lanza: 'Con lanza', arco: 'Con arco', manto: 'Con manto' },
+    // Postura antes de cazar: lo que pegas (hit), lo que te pegan (take), botín (reward, drop) y golpe de apertura (open).
+    posturas: {
+      normal: { name: 'Normal', hit: 1, take: 1, reward: 1, drop: 1, text: 'Como siempre.' },
+      segura: { name: 'Segura', hit: 0.9, take: 0.8, reward: 0.85, drop: 0.85, text: 'Pegas menos y te pegan menos.' },
+      agresiva: { name: 'Agresiva', hit: 1.15, take: 1.45, reward: 1.3, drop: 1.25, text: 'Pegas más y te pegan más.' },
+      emboscada: { name: 'Emboscada', hit: 1, take: 1.3, reward: 1, drop: 1, open: 0.45, text: 'Primer golpe crítico seguro; luego te pegan más.' },
+    },
+    // Aspecto: rasgos que se combinan con la figura. La primera opción de cada grupo es la de partida.
+    looks: {
+      head: ['Peinado o casco', { auto: 'Según tu camino', bare: 'Descubierta', bun: 'Moño', laurel: 'Laurel', cap: 'Gorro de artesano', hat: 'Sombrero de viaje' }],
+      beard: ['Barba', { auto: 'Según tu camino', no: 'Sin barba', si: 'Con barba' }],
+      robe: ['Ropa', { auto: 'Según tu camino', corto: 'Túnica corta', manto: 'Manto largo' }],
+      tone: ['Tono de la figura', { negro: 'Negro', tierra: 'Tierra', egeo: 'Azul egeo', vino: 'Vino' }],
+      line: ['Color secundario', { terracota: 'Terracota', oro: 'Oro', azul: 'Azul', hueso: 'Hueso' }],
+    },
     fields: { egeo: ['Azul egeo', '#24455c'], vino: ['Rojo vino', '#6e2a23'], olivo: ['Olivo', '#4b5230'], noche: ['Negro', '#15100c'] },
     charges: { lechuza: 'Lechuza', tridente: 'Tridente', lira: 'Lira', rayo: 'Rayo', laurel: 'Laurel', anfora: 'Ánfora', barco: 'Barco' },
     seasons: ['Primavera', 'Verano', 'Otoño', 'Invierno'],

@@ -324,3 +324,31 @@ button.wide:has(> .small) { display: flex; justify-content: space-between; align
 .alba { height: 0; position: relative; } .alba::before { content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(0deg, #d9764d, #d6a84e 40%, transparent 80%); animation: amanece 1.1s ease-out forwards; }
 @keyframes amanece { from { opacity: 0.55; } to { opacity: 0; } }
 .aparece .inner svg { animation: entra-dios 0.8s ease-out backwards; } @keyframes entra-dios { from { opacity: 0; transform: translateY(14px) scale(0.92); filter: brightness(2.5); } }
+
+#aviso { position: fixed; left: 0.7rem; right: 0.7rem; bottom: 4.6rem; z-index: 30; background: var(--panel); border: 2px solid var(--gold); border-radius: 10px; padding: 0.7rem 0.9rem; font-weight: 700; box-shadow: 0 6px 20px #000a; }
+
+/* Álbum en rejilla y creación con resumen */
+.agrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; } .agrid[hidden], .agrid > [hidden], h2[hidden] { display: none; }
+.agrid .panel.god { flex-direction: column; align-items: center; text-align: center; gap: 0.3rem; padding: 0.6rem 0.4rem; margin: 0; }
+.agrid .panel.god .small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.silhouette { position: relative; } .q { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 1.5rem; color: var(--gold); }
+@media (min-width: 900px) { main:has(.agrid) { max-width: 72rem; } .agrid { grid-template-columns: repeat(4, 1fr); } }
+.sumrow { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0.3rem 0; } .sumrow button { flex: none; }
+input[type="search"] { width: 100%; }
+.portrait.silhouette, .itile.silhouette { opacity: 1; filter: none; } .silhouette svg { filter: grayscale(1); opacity: 0.45; }
+.q { color: var(--bone); text-shadow: 0 0 5px #000, 0 0 2px #000; }
+
+.chips .choice { min-height: 44px; }
+.lookprev { position: sticky; top: 4.6rem; z-index: 5; }
+
+/* Puntos 9 a 13: ciudad, postura, sello, golpe en la figura, Listo visible */
+.meta { border-color: var(--gold); } .meta p { margin: 0.2rem 0; }
+.avisos > h2 { font-size: 1rem; }
+.listo { position: sticky; bottom: 0.6rem; z-index: 4; } body.con-hud .listo { bottom: 4.6rem; }
+.lunge-r, .lunge-l, .shake { animation: none; }
+.lunge-r svg { animation: lunge-r 0.25s ease-out; } .lunge-l svg { animation: lunge-l 0.25s ease-out; } .shake svg { animation: shake 0.3s; }
+.sello { display: block; width: max-content; margin: 0.6rem auto; padding: 0.15rem 1.2rem; border: 3px double; border-radius: 6px; font-family: var(--display); font-weight: 700; font-size: 1.6rem; letter-spacing: 0.12em; text-transform: uppercase; transform: rotate(-4deg); animation: sellar 0.35s cubic-bezier(.2,1.6,.4,1) backwards; }
+.sello.gana { color: var(--gold); } .sello.pierde { color: #d9764d; }
+@keyframes sellar { from { transform: rotate(-4deg) scale(2); opacity: 0; } }
+.nace svg { animation: nace 1.2s ease-out backwards; } @keyframes nace { from { opacity: 0; transform: translateY(16px) scale(0.9); filter: brightness(3); } }
+.patron { display: inline-block; vertical-align: middle; }

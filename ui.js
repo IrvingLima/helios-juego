@@ -4,6 +4,21 @@
   const app = document.getElementById('app');
   const nav = document.getElementById('nav');
   const hud = document.getElementById('hud');
+  // Confirmar sin diálogo del navegador (que algunos navegadores bloquean y deja el botón «muerto»):
+  // el primer toque avisa y el segundo, igual y en 7 s, confirma. Un confirm() sustituido (pruebas) se respeta.
+  let armed = null, armedTimer;
+  const ask = (text) => {
+    if (!/\[native code\]/.test(Function.prototype.toString.call(window.confirm))) return window.confirm(text);
+    if (armed === text) { armed = null; document.getElementById('aviso')?.remove(); return true; }
+    armed = text;
+    clearTimeout(armedTimer);
+    armedTimer = setTimeout(() => { armed = null; document.getElementById('aviso')?.remove(); }, 7000);
+    let box = document.getElementById('aviso');
+    if (!box) { box = document.createElement('div'); box.id = 'aviso'; box.setAttribute('role', 'alert'); document.body.append(box); }
+    box.textContent = `${text} Toca otra vez para confirmar.`;
+    return false;
+  };
+  const BUILD = { n: 44, notes: ['41: los avisos de confirmar se hacen en el juego (tocar dos veces), no con diálogo del navegador; el duelo paso a paso y borrar partida responden.', '41: al avanzar en la creación avisa si te quedan puntos de atributo sin repartir.', '41: la partida muestra su polis de origen y dónde estás; versión y notas visibles.', '44: ciudad con lo recomendado y la meta arriba y los avisos agrupados debajo; postura al cazar (Normal, Segura, Agresiva, Emboscada) con % y recompensa; el encuentro de camino sobrevive a recargar; motivo de los precios; dios patrón en la tarjeta; sello de victoria o derrota; «Listo» de Ajustes siempre visible.', '43: aspecto: peinado o casco, barba, ropa, tono y color secundario combinables, en la creación y después (Personaje, Cambiar aspecto).', '42: el álbum es una rejilla (2 columnas en móvil, 4 en escritorio) con buscador y «?» en lo sin descubrir; la creación tiene «Crear al azar», resumen con «Cambiar» y vista previa en los 3 pasos.'] };
   const status = document.getElementById('status');
 
   const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -96,7 +111,7 @@
       const { save: s, fromBackup, damaged } = store.load(i);
       if (s) {
         slots.push(`<div class="panel"><div class="herocard" style="padding:0">${A.emblem(s.hero.emblem, 56)}<div>
-          <b>${esc(s.hero.name)}</b><br><span class="dim small">Ranura ${i} · nivel ${s.hero.level} · día ${s.worldDay}</span></div></div>
+          <b>${esc(s.hero.name)}</b><br><span class="dim small">Ranura ${i} · nivel ${s.hero.level} · día ${s.worldDay}</span><br><span class="dim small">de ${D.origins[s.hero.origin][0]}, en ${D.cities[s.currentCityId]?.name || s.currentCityId}</span></div></div>
           ${fromBackup ? '<p class="small">La última copia estaba dañada. Se usará la copia anterior.</p>' : ''}
           <div class="row"><button class="primary" data-act="continuar" data-v="${i}">Continuar</button>
           <button data-act="ranura" data-v="${i}">Opciones</button></div>
@@ -112,7 +127,7 @@
       }
     }
     return `<div class="pottery"><div class="inner center">${A.figure('lanza', 80)} ${A.figure('arco', 80)} ${A.figure('manto', 80)}
-      <h1>Mythos</h1><p class="small">El hilo cortado</p></div></div>
+      <h1>Mythos</h1><p class="small">El hilo cortado</p><p class="small dim">Versión ${BUILD.n}</p></div></div>
       ${slots.join('')}
       <div class="row"><button data-act="ir" data-v="importar">Importar partida</button><button data-act="ir" data-v="ajustes">Ajustes</button></div>`;
   };
@@ -133,7 +148,19 @@
   const spent = () => Object.values(ui.draft.attrs).reduce((a, b) => a + b, 0) - 18;
   const POINTS = 6;
 
-  const portrait = (d) => `<div class="pottery"><div class="herocard">${A.figure(d.path === 'cazador' ? 'arco' : d.path === 'guerrero' ? 'lanza' : 'manto', 110)}<div class="center">${A.emblem(d, 84)}<p><b>${D.lineages[d.lineage][0]}</b><br>${D.paths[d.path][0]}</p></div></div></div>`;
+  const lookFig = (name, look, h) => (window.FIG ? FIG.svg(FIG.look({ ...FIG.SPECS[name] }, look), h) : A.figure(name, h));
+  // Grupos de rasgos con la elección marcada; sirve en la creación y al editar después.
+  const lookFields = (look) => Object.entries(D.looks).map(([k, [title, opts]]) => `<fieldset><legend>${title}</legend><div class="chips">${Object.entries(opts).map(([o, n]) => choice('aspecto', `${k}:${o}`, look[k] === o, n)).join('')}</div></fieldset>`).join('');
+  const portrait = (d) => `<div class="pottery"><div class="herocard">${lookFig(d.path === 'cazador' ? 'arco' : d.path === 'guerrero' ? 'lanza' : 'manto', d.look, 110)}<div class="center">${A.emblem(d, 84)}<p><b>${D.lineages[d.lineage][0]}</b><br>${D.paths[d.path][0]}</p></div></div></div>`;
+  const NAMES = ['Ione', 'Kallias', 'Melina', 'Theron', 'Alke', 'Nikandra', 'Lykos', 'Pirene', 'Damon', 'Eirene'];
+  const pick = (o) => { const k = Object.keys(o); return k[Math.floor(Math.random() * k.length)]; };
+  const peek = (d) => `<div class="pottery"><div class="herocard">${lookFig(d.figure, d.look, 70)}<div>${A.emblem(d, 56)}<p class="small">${d.name ? esc(d.name) + ', ' : ''}${D.lineages[d.lineage][0]} de ${D.origins[d.origin][0]}<br>${D.paths[d.path][0]}</p></div></div></div>`;
+  const resumen = (d) => {
+    const fin = E.attributes(d.attrs, d.lineage, d.path);
+    const row = (label, text, step) => `<div class="sumrow"><span><b>${label}</b> ${text}</span><button data-act="irpaso" data-v="${step}">Cambiar</button></div>`;
+    return `<div class="panel"><h3>Resumen</h3>${row('Polis', D.origins[d.origin][0], 0)}${row('Linaje', D.lineages[d.lineage][0], 0)}${row('Camino', D.paths[d.path][0], 0)}
+      ${row('Atributos', Object.entries(D.attrs).map(([k, [n]]) => `${n} ${fin[k]}`).join(', ') + (spent() < POINTS ? `. Sin repartir: ${POINTS - spent()}` : ''), 1)}</div>`;
+  };
   screens.crear = () => {
     const d = ui.draft;
     let body;
@@ -155,7 +182,8 @@
       body = `<label class="field" for="nombre">Nombre</label><input type="text" id="nombre" data-bind="draft.name" maxlength="24" value="${esc(d.name)}" autocomplete="off">
         ${ui.error ? `<p role="alert"><b>${ui.error}</b></p>` : ''}
         <fieldset><legend>Figura</legend><div class="chips">${Object.entries(D.figures).map(([v, n]) => choice('set', `figure:${v}`, d.figure === v, n)).join('')}</div></fieldset>
-        <div class="pottery"><div class="herocard">${A.figure(d.figure, 130)}<div class="center">${A.emblem(d, 140)}</div></div></div>
+        <div class="pottery"><div class="herocard">${lookFig(d.figure, d.look, 130)}<div class="center">${A.emblem(d, 140)}</div></div></div>
+        ${lookFields(d.look)}
         <fieldset><legend>Color del escudo</legend><div class="chips">${Object.entries(D.fields).map(([v, [n]]) => choice('set', `field:${v}`, d.field === v, n)).join('')}</div></fieldset>
         <fieldset><legend>Emblema</legend><div class="chips">${Object.entries(D.charges).map(([v, n]) => choice('set', `charge:${v}`, d.charge === v, n)).join('')}</div></fieldset>
         <label class="field" for="lema">Lema</label><input type="text" id="lema" data-bind="draft.motto" maxlength="40" value="${esc(d.motto)}">
@@ -163,7 +191,7 @@
         <fieldset><legend>Dios patrón</legend>${choice('set', 'patron:ninguno', d.patron === 'ninguno', 'Ninguno', 'La devoción puede nacer jugando. Los dioses lo notan.')}
           ${Object.entries(D.gods).map(([v, [n, domain, note]]) => choice('set', `patron:${v}`, d.patron === v, n, `${domain}. ${note} Empiezas como devoto.`)).join('')}</fieldset>`;
     }
-    return `<h1>Creación</h1><p class="dim">Paso ${ui.step + 1} de 3</p>${body}
+    return `<h1>Creación</h1><p class="dim">Paso ${ui.step + 1} de 3</p>${ui.step === 0 ? '<button class="wide" data-act="azar">Crear al azar</button>' : ui.step === 1 ? peek(d) : resumen(d)}${body}
       <button class="primary wide" data-act="paso" data-v="1">${ui.step === 2 ? 'Empezar en Corinto' : 'Siguiente'}</button>
       <button class="wide" data-act="paso" data-v="-1">Volver</button>`;
   };
@@ -171,8 +199,8 @@
   function heroBlock(s) {
     const h = s.hero;
     return `<div class="pottery"><div class="herocard">${A.hero(s, 130)}<div>
-      <h2>${esc(h.name)}</h2><p>${D.lineages[h.lineage][0]} de ${D.origins[h.origin][0]}<br>${h.paths.map((p) => D.paths[p][0]).join(' y ')}</p>
-      ${h.emblem.motto ? `<p><i>«${esc(h.emblem.motto)}»</i></p>` : ''}</div>${A.emblem(h.emblem, 64)}</div></div>`;
+      <h2>${esc(h.name)}</h2><p>${D.lineages[h.lineage][0]} de ${D.origins[h.origin][0]}, en ${D.cities[s.currentCityId]?.name || ''}<br>${h.paths.map((p) => D.paths[p][0]).join(' y ')}</p>
+      ${h.emblem.motto ? `<p><i>«${esc(h.emblem.motto)}»</i></p>` : ''}${s.patron !== 'ninguno' && D.gods[s.patron] ? `<p class="small">Dios patrón: <span class="patron">${A.icon(D.gods[s.patron][3], 20)}</span> ${D.gods[s.patron][0]}</p>` : ''}</div>${A.emblem(h.emblem, 64)}</div></div>`;
   }
 
   function stats() {
@@ -362,14 +390,15 @@
     const id = ui.zone;
     const z = D.zones[id];
     const state = save.zones[id];
-    const risk = H.risk(save, id);
+    const risk = H.risk(save, id, false, ui.stance);
     const off = save.actionBlocksLeft ? '' : 'disabled';
     const boss = z.boss && D.enemies[z.boss][0];
     return `<button data-act="ir" data-v="zonas">Volver a las zonas</button><h1>${z.name}</h1>${flavor(z.text)}${dayLine()}${hpBar()}${flashBox()}
-      <div class="panel"><p>Nivel recomendado ${z.level}. Hoy, para ti: <b class="risk-${risk.label}">${risk.label}</b> (${Math.round(risk.chance * 100)} % de victoria).</p>
+      <div class="panel"><p>Nivel recomendado ${z.level}. Hoy, para ti, con tu vida de ahora (${H.stats(save).hp} de ${H.stats(save).maxHp}): <b class="risk-${risk.label}">${risk.label}</b> (${Math.round(risk.chance * 100)} % de victoria).</p>
         <p class="small">Cada cacería son tres peleas seguidas sin curarte.</p>
         <p class="small">Enemigos: ${[...z.enemies.filter((e) => save.bestiary[e]).map((e) => D.enemies[e][0]), ...(z.enemies.some((e) => !save.bestiary[e]) ? [`${z.enemies.filter((e) => !save.bestiary[e]).length} sin descubrir`] : [])].join(', ')}.</p>
         <p class="small">Botín posible: ${Object.keys(z.rarity).map((k) => D.rarities[k][0].toLowerCase()).join(', ')}. Garantía de ${D.rarities[z.pity][0].toLowerCase()} en ${8 - state.dry} cacerías ganadas como mucho.</p></div>
+      <fieldset><legend>Postura</legend><div class="chips">${Object.entries(D.posturas).map(([k, s]) => choice('postura', k, (ui.stance || 'normal') === k, `${s.name}: ${Math.round(H.risk(save, id, false, k).chance * 100)} % de victoria`, `${s.text} Recompensa ×${s.reward}.`)).join('')}</div></fieldset>
       <button class="primary wide" data-act="cazar" data-v="${id}:caza" ${off}>Cazar <span class="small">(1 bloque)</span></button>
       ${state.wins >= 5 ? `<button class="wide" data-act="cazar" data-v="${id}:barrido" ${off}>Barrer sin mirar <span class="dim small">(70 % de recompensa, 1 bloque)</span></button>` : ''}
       <button class="wide" data-act="recolectar" data-v="${id}" ${off}>Recolectar <span class="dim small">(1 bloque)</span></button>
@@ -481,7 +510,7 @@
     $('n-foe').textContent = `${Math.max(0, last.events.at(-1).foe)} / ${last.maxFoe}`;
     $(last.win ? 'foe-art' : 'me').classList.add('down');
     $('fight-log').textContent = '';
-    $('fight-end').innerHTML = summary();
+    $('fight-end').innerHTML = `<div class="sello ${ui.fight.win ? 'gana' : 'pierde'}" role="status">${ui.fight.win ? 'Victoria' : 'Derrota'}</div>${summary()}`;
     ui.fight.over = true;
     tone(ui.fight.levelUp ? [392, 494, 587, 784] : ui.fight.win ? [440, 587, 740] : [220, 165]);
     if (ui.fight.loot?.some((l) => l.rarity === 'epico' || l.rarity === 'legendario')) setTimeout(() => tone([330, 415, 523, 659, 831]), 450);
@@ -541,7 +570,7 @@
     const h = save.hero;
     const last = save.lastExportDay;
     return `<h1>Personaje</h1>${heroBlock(save)}${stats()}
-      <h2>Atributos</h2><div class="stats">${Object.entries(D.attrs).map(([k, [n]]) => `<div><b>${h.attributes[k]}</b><span>${n}</span><i class="attrbar"><i style="width:${Math.min(100, h.attributes[k] * 10)}%"></i></i></div>`).join('')}</div>
+      <button class="wide" data-act="ir" data-v="aspecto">Cambiar aspecto</button><h2>Atributos</h2><div class="stats">${Object.entries(D.attrs).map(([k, [n]]) => `<div><b>${h.attributes[k]}</b><span>${n}</span><i class="attrbar"><i style="width:${Math.min(100, h.attributes[k] * 10)}%"></i></i></div>`).join('')}</div>
       ${h.historyText ? `<div class="panel">${esc(h.historyText)}</div>` : ''}
       ${gearBlock()}
       <h2>Crónica</h2><div class="panel">${save.chronicle.slice(-8).reverse().map((c) => `<p>${esc(c)}</p>`).join('')}</div>
@@ -552,9 +581,12 @@
       <button class="wide" data-act="ir" data-v="inicio">Cambiar de partida</button>`;
   };
 
+  screens.aspecto = () => `<button data-act="ir" data-v="personaje">Volver</button><h1>Aspecto</h1><div class="pottery lookprev"><div class="herocard">${A.hero(save, 110)}<div class="center">${A.emblem(save.hero.emblem, 84)}</div></div></div>
+    <p class="small dim">El casco o la armadura que lleves puestos mandan sobre el peinado.</p>${lookFields(save.hero.look)}`;
+
   screens.album = () => {
-    const glyph = (known, ico) => (/^dios_/.test(ico) ? `<span class="${known ? 'portrait' : 'portrait silhouette'}">${A.figure(ico, 48)}</span>` : `<span class="${known ? 'itile mini' : 'itile mini silhouette'}">${A.icon(ico, 28)}</span>`);
-    const entry = (known, ico, name, hint) => `<div class="panel god">${glyph(known, ico)}
+    const glyph = (known, ico) => (/^dios_/.test(ico) ? `<span class="${known ? 'portrait' : 'portrait silhouette'}">${A.figure(ico, 48)}${known ? '' : '<em class="q">?</em>'}</span>` : `<span class="${known ? 'itile mini' : 'itile mini silhouette'}">${A.icon(ico, 28)}${known ? '' : '<em class="q">?</em>'}</span>`);
+    const entry = (known, ico, name, hint) => `<div class="panel god" data-n="${known ? esc(name.toLowerCase()) : ''}">${glyph(known, ico)}
       <div><b>${known ? name : '???'}</b><br><span class="dim small">${hint}</span></div></div>`;
     const gods = Object.entries(D.gods).map(([id, g]) => [save.gods[id].favour > 0, 'dios_' + id, g[0], save.gods[id].favour > 0 ? g[1] : 'Haz una ofrenda en los templos.']);
     const went = (n) => city().name === n || Object.keys(save.atlas?.seen || {}).some((id) => D.cities[id]?.name === n) || save.chronicle.some((c) => c.includes(`Llega a ${n} `));
@@ -571,10 +603,11 @@
     for (const [id, s] of Object.entries(D.secrets)) gods.push([MYTH.found(save, id), 'luna', s.name, MYTH.found(save, id) ? s.boon : 'Alguien lo recuerda todavía.']);
     const all = [...gods, ...places, ...beasts, ...gear];
     return `<h1>Álbum</h1><p>${all.filter((x) => x[0]).length} de ${all.length} descubiertos</p>
-      ${(() => { const n = (l) => `${l.filter((x) => x[0]).length}/${l.length}`; album.n = n; return ''; })()}<h2>Dioses (${album.n(gods)})</h2>${gods.map((x) => entry(...x)).join('')}<h2>Lugares (${album.n(places)})</h2>${places.map((x) => entry(...x)).join('')}
-      <h2>Bestiario (${album.n(beasts)})</h2>${beasts.map((b) => `<div class="panel god"><span class="${b[0] ? 'portrait' : 'portrait silhouette'}">${A.foe(b[1], 48)}</span>
-        <div><b>${b[0] ? b[2] : '???'}</b><br><span class="dim small">${b[3]}</span></div></div>`).join('')}
-      <h2>Equipo (${album.n(gear)})</h2>${gear.map((x) => entry(...x)).join('')}`;
+      <label class="field" for="buscar">Buscar en lo descubierto</label><input type="search" id="buscar" autocomplete="off" placeholder="Nombre"><p id="sinbusca" class="dim small" hidden>Nada descubierto con ese nombre.</p>
+      ${(() => { const n = (l) => `${l.filter((x) => x[0]).length}/${l.length}`; album.n = n; return ''; })()}<h2>Dioses (${album.n(gods)})</h2><div class="agrid">${gods.map((x) => entry(...x)).join('')}</div><h2>Lugares (${album.n(places)})</h2><div class="agrid">${places.map((x) => entry(...x)).join('')}</div>
+      <h2>Bestiario (${album.n(beasts)})</h2><div class="agrid">${beasts.map((b) => `<div class="panel god" data-n="${b[0] ? esc(b[2].toLowerCase()) : ''}"><span class="${b[0] ? 'portrait' : 'portrait silhouette'}">${A.foe(b[1], 48)}${b[0] ? '' : '<em class="q">?</em>'}</span>
+        <div><b>${b[0] ? b[2] : '???'}</b><br><span class="dim small">${b[3]}</span></div></div>`).join('')}</div>
+      <h2>Equipo (${album.n(gear)})</h2><div class="agrid">${gear.map((x) => entry(...x)).join('')}</div>`;
   };
   const album = {};
 
@@ -589,7 +622,8 @@
       ${group('Sonido', 'sound', [[true, 'Encendido'], [false, 'Apagado']])}
       ${group('Velocidad de combate', 'speed', [[1, '×1'], [2, '×2'], [3, '×3']])}
       ${group('Saltar peleas seguras', 'skip', [[false, 'No'], [true, 'Sí']])}${world || ''}
-      <button class="primary wide" data-act="ir" data-v="${save ? 'personaje' : 'inicio'}">Listo</button>`;
+      <h2>Versión ${BUILD.n}</h2><details open><summary>Qué cambió</summary>${BUILD.notes.map((n) => `<p class="small">${n}</p>`).join('')}</details>
+      <button class="primary wide listo" data-act="ir" data-v="${save ? 'personaje' : 'inicio'}">Listo</button>`;
   };
 
   screens.exportar = () => `<h1>Exportar</h1><p>Guarda este archivo en la app Archivos o copia el código en una nota.</p>
@@ -609,7 +643,7 @@
 
   const NAV = [['ciudad', 'Ciudad', 'muralla'], ['mapa', 'Mapa', 'mapa'], ['personaje', 'Personaje', 'persona'], ['relaciones', 'Relaciones', 'vinculo'], ['album', 'Álbum', 'album']];
   const CITY = ['polis', 'ciudad', 'lugar', 'zonas', 'zona', 'mercado', 'draft', 'regreso', 'diario', 'arena', 'ruina', 'viaje', 'festival', 'casa', 'buzon', 'dioses', 'bendicion', 'evento', 'ceremonia', 'llegada'];
-  const IN_GAME = [...CITY, 'menores', 'entreno', 'historia', 'gestas_lista', 'codice', 'guia', 'mapa', 'personaje', 'relaciones', 'album', 'persona', 'linaje', 'duelo', 'muerte', 'reino', 'vida', 'gestas', 'travesia', 'alla', 'cocina', 'debate', 'tarjeta', 'rumores', 'epopeyas', 'relatos', 'viajero'];
+  const IN_GAME = [...CITY, 'menores', 'entreno', 'historia', 'gestas_lista', 'codice', 'guia', 'mapa', 'personaje', 'relaciones', 'album', 'aspecto', 'persona', 'linaje', 'duelo', 'muerte', 'reino', 'vida', 'gestas', 'travesia', 'alla', 'cocina', 'debate', 'tarjeta', 'rumores', 'epopeyas', 'relatos', 'viajero'];
 
   function render(keepScroll) {
     const y = window.scrollY;
@@ -672,7 +706,8 @@
     zona: (v) => { ui.zone = v; go('zona'); },
     cazar: (v) => {
       const [zone, mode] = v.split(':');
-      const risk = H.risk(save, zone, mode === 'jefe');
+      const stance = mode === 'jefe' ? undefined : ui.stance;
+      const risk = H.risk(save, zone, mode === 'jefe', stance);
       if (risk.label === 'desesperado' && ui.risky !== v) {
         const text = 'Esta pelea es desesperada: lo más probable es que caigas. Toca otra vez para entrar.';
         if (ui.screen === 'combate') showStatus(text);
@@ -681,7 +716,7 @@
         return;
       }
       ui.risky = null;
-      const res = H.hunt(save, zone, mode);
+      const res = H.hunt(save, zone, mode, stance);
       if (!res.ok) return apply(res);
       // La recompensa se guarda antes del relato: cerrar a media pelea no pierde nada.
       persist();
@@ -731,12 +766,29 @@
       slot = +v;
       ui.config = Object.fromEntries(Object.entries(D.config).map(([k, g]) => [k, g.def]));
       ui.config.semilla = newSeed();
-      ui.draft = { name: '', origin: 'corinto', lineage: 'ciudadano', path: 'cazador', patron: 'ninguno', figure: 'lanza', field: 'egeo', charge: 'lechuza', motto: '', history: '',
+      ui.draft = { name: '', origin: 'corinto', lineage: 'ciudadano', path: 'cazador', patron: 'ninguno', figure: 'lanza', field: 'egeo', charge: 'lechuza', motto: '', history: '', look: E.normalizeLook(),
         attrs: { fuerza: 3, destreza: 3, mente: 3, carisma: 3, voluntad: 3, gracia: 3 } };
       ui.step = 0;
       go('config');
     },
     cfg: (v) => { const [k, o] = v.split(':'); ui.config[k] = o; render(true); },
+    aspecto: (v) => {
+      const [k, o] = v.split(':');
+      if (ui.screen === 'crear') ui.draft.look[k] = o;
+      else { save.hero.look = { ...save.hero.look, [k]: o }; persist(); }
+      render(true);
+    },
+    postura: (v) => { ui.stance = v; render(true); },
+    irpaso: (v) => { ui.step = +v; render(); },
+    azar: () => {
+      const d = ui.draft;
+      Object.assign(d, { origin: pick(D.origins), lineage: pick(D.lineages), path: pick(D.paths), patron: pick(D.gods), figure: pick(D.figures), field: pick(D.fields), charge: pick(D.charges), name: d.name.trim() || NAMES[Math.floor(Math.random() * NAMES.length)] });
+      d.look = Object.fromEntries(Object.entries(D.looks).map(([k, [, o]]) => [k, pick(o)]));
+      d.attrs = Object.fromEntries(Object.keys(D.attrs).map((k) => [k, 3]));
+      for (let i = 0; i < POINTS; i++) { const k = pick(D.attrs); if (d.attrs[k] < 7) d.attrs[k]++; else i--; }
+      ui.step = 2;
+      render();
+    },
     set: (v) => { const [k, o] = v.split(':'); ui.draft[k] = o; render(true); },
     attr: (v) => {
       const [k, n] = v.split(':');
@@ -748,6 +800,7 @@
       const step = ui.step + +v;
       ui.error = '';
       if (step < 0) return go('config');
+      if (ui.step === 1 && step === 2 && spent() < POINTS && !ask(`Te quedan ${POINTS - spent()} puntos de atributo sin repartir y no se pueden recuperar después.`)) return;
       if (step < 3) { ui.step = step; return render(); }
       if (!ui.draft.name.trim()) {
         ui.error = 'Escribe un nombre para tu héroe.';
@@ -757,6 +810,7 @@
       ui.config.semilla = ui.config.semilla.trim() || newSeed();
       save = E.newSave(ui.config, ui.draft, Date.now());
       persist();
+      ui.nace = true;
       go('tarjeta');
     },
     lugar: (v) => { ui.place = v; go('lugar'); },
@@ -798,19 +852,19 @@
     importar: (v) => {
       let loaded;
       try { loaded = E.parse(ui.code.trim()); } catch (e) { ui.error = e.message; return render(true); }
-      if (storage.getItem(`mito.slot${v}`) && !confirm(`La ranura ${v} ya tiene una partida. ¿Reemplazarla? La actual quedará como copia anterior.`)) return;
+      if (storage.getItem(`mito.slot${v}`) && !ask(`La ranura ${v} ya tiene una partida. ¿Reemplazarla? La actual quedará como copia anterior.`)) return;
       slot = +v;
       save = loaded;
       persist();
       go('ciudad');
     },
     restaurar: (v) => {
-      if (!confirm('¿Volver a la copia anterior? Lo último que hiciste en esta ranura se pierde.')) return;
+      if (!ask('¿Volver a la copia anterior? Lo último que hiciste en esta ranura se pierde.')) return;
       store.write(+v, store.previous(+v), Date.now());
       render(true);
     },
     borrar: (v) => {
-      if (!confirm(`¿Borrar la ranura ${v} y su copia anterior? No se puede deshacer.`)) return;
+      if (!ask(`¿Borrar la ranura ${v} y su copia anterior? No se puede deshacer.`)) return;
       store.remove(+v);
       ui.viewSlot = null;
       render(true);
@@ -822,6 +876,14 @@
     if (b && !b.disabled) actions[b.dataset.act](b.dataset.v);
   });
   document.addEventListener('input', (e) => {
+    if (e.target.id === 'buscar') {
+      const q = e.target.value.trim().toLowerCase();
+      let any = false;
+      app.querySelectorAll('.agrid > [data-n]').forEach((el) => { const show = !q || (el.dataset.n && el.dataset.n.includes(q)); el.hidden = !show; any = any || (show && !!el.dataset.n); });
+      app.querySelectorAll('.agrid').forEach((g) => { g.previousElementSibling.hidden = !!q && ![...g.children].some((c) => !c.hidden); });
+      document.getElementById('sinbusca').hidden = !q || any;
+      return;
+    }
     const bind = e.target.dataset.bind;
     if (!bind) return;
     const [obj, key] = bind.split('.');
@@ -846,7 +908,7 @@
   });
 
   // ui-world.js añade las pantallas de la etapa 2 y arranca.
-  window.UI = {
+  window.UI = { ask, build: BUILD,
     screens, actions, ui, esc, flashBox, dayLine, hpBar, apply, persist, tone, go, render, city,
     get save() { return save; },
     get settings() { return settings; },

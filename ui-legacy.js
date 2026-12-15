@@ -17,7 +17,7 @@
     const chance = X.odds(save, id, kind);
     const name = X.spec(save, id).name;
     const cost = kind === 'rival' ? 'A primera sangre: no hay riesgo para tu vida.' : price[save.config.muerte];
-    if (!confirm(`Duelo contra ${name}: ${label(chance)}. ${cost} ¿Empezar?`)) return;
+    if (!UI.ask(`Duelo contra ${name}: ${label(chance)}. ${cost} ¿Empezar?`)) return;
     const res = X.start(save, id, kind);
     if (!res.ok) return apply(res);
     persist();
@@ -36,7 +36,7 @@
     return `<h1>Duelo: ${s.name}</h1>
       ${D.bossRules[d.foeId] ? `<p class="small risk-arriesgado">${D.bossRules[d.foeId][0]}</p>` : ''}
       <div class="pottery"><div class="fighters">
-        <div>${A.figure(save.hero.figure, 72)}${bar(d.hp, me.maxHp, 'duel-me')}</div>
+        <div>${A.hero(save, 72)}${bar(d.hp, me.maxHp, 'duel-me')}</div>
         <div>${A.foe(s.art, 72)}${bar(d.foe, d.foeMax, 'duel-foe')}</div>
       </div></div>
       <p class="small">Tú ${d.hp} de ${me.maxHp} · enemigo ${d.foe} de ${d.foeMax}</p>
@@ -124,7 +124,7 @@
       ui.result = res;
       go('duelofin');
     },
-    huir: () => { if (confirm('¿Retirarte? Pierdes 1 de kleos.')) actions.mover('huir'); },
+    huir: () => { if (UI.ask('¿Retirarte? Pierdes 1 de kleos.')) actions.mover('huir'); },
     heredero: (v) => { ui.heir.kind = v; ui.heir.sparks = []; UI.render(true); },
     heredar: (v) => { const [k, o] = v.split(':'); ui.heir[k] = k === 'heat' ? +o : o; UI.render(true); },
     chispa: (v) => {

@@ -60,7 +60,7 @@
     tabas: (v) => apply(M.tabas(UI.save, Number(v))),
     meta: act(M.claimHorizon),
     ascender: () => {
-      if (!confirm('Esta vida termina aquí y eliges quién sigue. ¿Ascender?')) return;
+      if (!UI.ask('Esta vida termina aquí y eliges quién sigue. ¿Ascender?')) return;
       const res = M.ascend(UI.save);
       if (!res.ok) return apply(res);
       UI.persist();

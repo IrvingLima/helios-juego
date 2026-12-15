@@ -159,7 +159,7 @@
     <path d="M0 150l60-34 30 12 50-52 44 40 40-20 60 44 76-30v90H0Z" fill="#3a241a"/>
     <path d="M120 78h40l-20-12ZM123 80h3v18h-3ZM132 80h3v18h-3ZM141 80h3v18h-3ZM150 80h3v18h-3ZM120 98h40v4h-40Z" fill="#c0633c"/>
     ${waves(152, 'w1')}<g class="boat" fill="#15100c" stroke="#d6a84e" stroke-width="1"><path d="M196 154h72l-10 13h-46c-9-2-16-9-16-13ZM262 154c10-4 11-14 7-21 11 5 11 20 0 26Z"/><path d="M229 154v-44h3v44Z"/><path d="M233 114c22 3 27 11 27 25h-27Z"/></g>${waves(166, 'w2')}${waves(182, 'w3')}</svg>
-    <h1>MYTHOS</h1><p>El hilo cortado</p></div>`;
+    <h1>MYTHOS</h1><p>El hilo cortado</p><p class="small dim">Versión ${UI.build.n}</p></div>`;
   const baseStart = screens.inicio;
   screens.inicio = () => baseStart().replace(/<div class="pottery"><div class="inner center">[\s\S]*?<\/p><\/div><\/div>/, cover());
 

@@ -85,7 +85,7 @@
     amparo: (v) => apply(X.aid(UI.save, v)),
     titan_pelea: () => {
       const risk = UI.save.config.muerte === 'legado' ? 'Si caes, MUERES y te sucede un heredero.' : 'Si caes, lo pagas caro.';
-      if (!confirm(`Vas a pelear contra un titán. ${risk} ¿Empezar?`)) return;
+      if (!UI.ask(`Vas a pelear contra un titán. ${risk} ¿Empezar?`)) return;
       const res = X.fight(UI.save);
       if (!res.ok) return apply(res);
       persist();

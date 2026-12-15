@@ -125,7 +125,7 @@
     recinto: act(S.sanctuary),
     templar: (v) => apply(S.temper(UI.save, Number(v))),
     puerta: (v) => apply(S.door(UI.save, Number(v))),
-    quedarse: () => { if (confirm('Pasarán años y no se puede deshacer. ¿Te quedas?')) apply(S.stay(UI.save)); },
+    quedarse: () => { if (UI.ask('Pasarán años y no se puede deshacer. ¿Te quedas?')) apply(S.stay(UI.save)); },
     zarpar: () => {
       const res = S.sail(UI.save);
       if (!res.ok) return apply(res);

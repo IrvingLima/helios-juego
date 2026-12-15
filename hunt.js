@@ -82,6 +82,7 @@
   // Cada enemigo es un id de DATA.enemies o una ficha suelta (rivales).
   function simulate(save, foes, r, mods = {}) {
     const me = stats(save);
+    const st = DATA.posturas[mods.stance] || DATA.posturas.normal;
     if (mods.fresh) me.hp = me.maxHp;
     me.dodge += mods.dodge || 0;
     const syn = synergies(save);
@@ -118,7 +119,7 @@
         if (foe <= 0) return;
         if (!sure && r() < 0.05) return log('h', 'miss', 0, 'Fallas el golpe.');
         const crit = sure || r() < me.crit;
-        let dmg = me.atk * (0.85 + r() * 0.3) * mult * (known ? 1.15 : 1) * (crit ? 1.8 : 1);
+        let dmg = me.atk * (0.85 + r() * 0.3) * mult * st.hit * (known ? 1.15 : 1) * (crit ? 1.8 : 1);
         if (has(save, 'remate') && foe < top * 0.3) dmg *= 1.5;
         dmg = Math.max(1, Math.round(dmg - fDef));
         foe -= dmg;
@@ -144,6 +145,7 @@
         hp -= dmg;
         log('e', 'hit', dmg, `${name} golpea antes de que te coloques.`);
       }
+      if (st.open) strike(st.open, 'Sales de tu escondite.', true);
       // La compañera no entra en la arena.
       const ally = band.dmg;
       for (let round = 1; round <= 30 && foe > 0 && hp > 0; round++) {
@@ -172,7 +174,7 @@
           if (has(save, 'contra')) counter(syn.includes('muro') ? 1.6 : 0.8);
           continue;
         }
-        const dmg = Math.max(1, Math.round(fAtk * rage * (0.85 + r() * 0.3) * (has(save, 'provocar') ? 0.85 : 1) * band.guard - me.def));
+        const dmg = Math.max(1, Math.round(fAtk * rage * (0.85 + r() * 0.3) * (has(save, 'provocar') ? 0.85 : 1) * band.guard * st.take - me.def));
         hp -= dmg;
         if (hp <= 0 && has(save, 'terco') && !cheated) { cheated = true; hp = 1; }
         log('e', 'hit', dmg, `${name} te alcanza.`);
@@ -202,11 +204,11 @@
     return 1 + Math.min(0.75, Math.max(0, z.min - save.hero.level) * 0.11);
   };
 
-  function risk(save, zone, boss) {
+  function risk(save, zone, boss, stance) {
     let wins = 0;
     for (let i = 0; i < 60; i++) {
       const r = E.rng(`${save.seed}|riesgo|${zone}|${i}`);
-      if (simulate(save, boss ? [DATA.zones[zone].boss] : party(zone, r), r, { threat: threat(save, zone) }).win) wins++;
+      if (simulate(save, boss ? [DATA.zones[zone].boss] : party(zone, r), r, { threat: threat(save, zone), stance }).win) wins++;
     }
     const chance = wins / 60;
     return { chance, label: chance >= 0.9 ? 'seguro' : chance >= 0.55 ? 'arriesgado' : 'desesperado' };
@@ -248,7 +250,7 @@
   const NO_BLOCKS = { ok: false, text: 'No te quedan bloques hoy. Duerme para seguir.' };
 
   // mode: 'caza', 'barrido' o 'jefe'. Aplica todo y devuelve el relato para el visor.
-  function descend(save, zone, mode) {
+  function descend(save, zone, mode, stance) {
     const z = DATA.zones[zone];
     const state = save.zones[zone];
     if (!z || !state) return { ok: false, text: 'Zona desconocida.' };
@@ -259,8 +261,9 @@
 
     const r = E.rng(`${save.seed}|pelea|${save.fights++}`);
     const eased = z.safe ? Math.min(1, threat(save, zone) / 0.72) : 1;
-    const sim = simulate(save, party(zone, r), r, { threat: threat(save, zone) });
-    const mult = DATA.reward[save.config.dificultad] * (mode === 'barrido' ? 0.7 : 1) * eased;
+    const st = DATA.posturas[stance] || DATA.posturas.normal;
+    const sim = simulate(save, party(zone, r), r, { threat: threat(save, zone), stance });
+    const mult = DATA.reward[save.config.dificultad] * (mode === 'barrido' ? 0.7 : 1) * eased * st.reward;
     if (save.divine.invoked) { save.divine.invoked = false; save.divine.power = null; }
     const out = { ok: true, zone, mode, ...sim, loot: [], gold: 0, xp: 0, titles: [], levelUp: 0, lost: 0 };
 
@@ -273,7 +276,7 @@
       out.xp += Math.round(xp * mult * (reign().perk(save, 'xp') ? 1.1 : 1));
       out.gold += Math.round(gold * mult * (has(save, 'filo') ? 1.15 : 1) * (boon(save, 'a_oro') ? 1.15 : 1) * (boon(save, 'h_bolsa') ? 1.15 : 1) * (reign().perk(save, 'gold') ? 1.1 : 1));
       if (r() < 0.45) out.loot.push(giveMat(save, mat, 1));
-      if (r() < (has(save, 'rastreador') ? 0.2 : 0.14) * (mode === 'barrido' ? 0.7 : 1)) out.loot.push(giveItem(save, rollRarity(z.rarity, r), r));
+      if (r() < (has(save, 'rastreador') ? 0.2 : 0.14) * (mode === 'barrido' ? 0.7 : 1) * st.drop) out.loot.push(giveItem(save, rollRarity(z.rarity, r), r));
     }
 
     state.hunts++;
@@ -304,10 +307,10 @@
     return out;
   }
 
-  function hunt(save, zone, mode) {
+  function hunt(save, zone, mode, stance) {
     const fee = DATA.zones[zone] ? myth().toll(save, zone) : 0;
     if (save.hero.gold < fee) return { ok: false, text: `El barquero pide ${fee} dracmas.` };
-    const res = descend(save, zone, mode);
+    const res = descend(save, zone, mode, stance);
     if (!res.ok) return res;
     save.hero.gold -= fee;
     if (zone === 'inframundo' && res.win) myth().clue(save, 'hecate', 'sombra');
