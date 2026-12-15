@@ -272,3 +272,4 @@ button.bond { display: flex; gap: 0.6rem; width: 100%; text-align: left; align-i
 .row.top { align-items: center; justify-content: flex-start; gap: 0.6rem; } .row.top .face, .row.top .who { flex-grow: 0; } .row.top .who { flex: 1; }
 .pips i { display: inline-block; width: 14px; height: 14px; margin-right: 4px; border-radius: 50%; border: 2px solid var(--gold); vertical-align: -2px; } .pips i.on { background: var(--gold); }
 .flow { flex-wrap: nowrap; gap: 0.15rem; } .flow span { flex: 1 1 0; min-width: 0; padding: 0.3rem 0.1rem; font-size: 0.7rem; } .flow em { font-size: 0.75rem; }
+.numen.won { border-color: var(--gold); }

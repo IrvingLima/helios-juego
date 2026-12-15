@@ -27,7 +27,11 @@
   const yes = (text) => ({ ok: true, text });
   // Ciudades unidas por alguna ruta.
   const neighbors = (id) => [...new Set(Object.values(DATA.routes).filter((r) => r.ends.includes(id)).map((r) => r.ends.find((c) => c !== id)))];
-  const otherCity = (id, r = () => 0) => neighbors(id)[Math.floor(r() * neighbors(id).length)];
+  // Los rivales no tienen barco: no se mueven a islas.
+  const otherCity = (id, r = () => 0) => {
+    const land = neighbors(id).filter((c) => !DATA.cities[c].isle);
+    return land[Math.floor(r() * land.length)] || id;
+  };
   const tier = (merit) => DATA.tiers.filter(([min]) => merit >= min).at(-1)[1];
 
   // Noticia con retraso: lo de otra ciudad tarda dos días en llegar.
@@ -80,10 +84,12 @@
     for (const [id, data] of Object.entries(DATA.rivals)) {
       const rv = save.rivals[id];
       const where = DATA.cities[rv.city].name;
+      const news = ['theron', 'myrto', 'kallias', 'damaris', 'agenor'].includes(id) || rv.city === save.currentCityId;
+      const say = (city, text) => news && tell(save, city, text);
       if (r() < 0.45) rv.merit += 1 + Math.floor(r() * 4);
-      if (r() < 0.16) { rv.level++; tell(save, rv.city, `${data[0]} alcanza el nivel ${rv.level} entrenando en ${where}.`); }
-      if (r() < 0.1) { rv.city = otherCity(rv.city, r); tell(save, rv.city, `${data[0]} ha llegado a ${DATA.cities[rv.city].name}.`); }
-      else if (r() < 0.06) tell(save, rv.city, `${data[0]} volvió malherido de una cacería cerca de ${where}.`);
+      if (r() < 0.16) { rv.level++; say(rv.city, `${data[0]} alcanza el nivel ${rv.level} entrenando en ${where}.`); }
+      if (r() < 0.1) { rv.city = otherCity(rv.city, r); say(rv.city, `${data[0]} ha llegado a ${DATA.cities[rv.city].name}.`); }
+      else if (r() < 0.06) say(rv.city, `${data[0]} volvió malherido de una cacería cerca de ${where}.`);
     }
     // Lo que dejaste en el tablón puede llevárselo otro. No pierdes nada tuyo.
     const left = board(save).filter((c) => !c.taken);
@@ -431,7 +437,9 @@
     const h = save.hero;
     const skill = c[1].reduce((n, k) => n + h.attributes[k], 0) / c[1].length;
     const mine = skill * 2 + h.level + r() * 10;
-    const others = Object.entries(DATA.rivals).map(([rid, d]) => ({ name: d[0], score: 6 + save.rivals[rid].level * 1.6 + r() * 10 }));
+    // Compiten cinco: primero los que están en la ciudad.
+    const field = Object.keys(DATA.rivals).map((rid) => [rid, (save.rivals[rid].city === save.currentCityId ? 0 : 1) + r()]).sort((a, b) => a[1] - b[1]).slice(0, 5);
+    const others = field.map(([rid]) => ({ name: DATA.rivals[rid][0], score: 6 + save.rivals[rid].level * 1.6 + r() * 10 }));
     const place = 1 + others.filter((o) => o.score > mine).length;
     let text = `Quedas en el puesto ${place} de 6 en ${c[0].toLowerCase()}.`;
     if (place === 1) {

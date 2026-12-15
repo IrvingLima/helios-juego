@@ -121,7 +121,7 @@
           <button class="wide" data-act="duelo" data-v="${id}" ${save.actionBlocksLeft && save.arenaFights < 3 ? '' : 'disabled'}>Retar <span class="dim small">(1 bloque)</span></button>
           <button class="wide" data-act="duelorival" data-v="${id}" ${save.actionBlocksLeft && save.arenaFights < 3 ? '' : 'disabled'}>Duelo paso a paso <span class="dim small">(1 bloque, +3 de mérito)</span></button></div>`;
       }).join('') : '<p class="dim">No hay rivales en la ciudad hoy. Prueba mañana o viaja.</p>'}
-      <h2>Escalera de mercenarios</h2><div class="panel">${ladder.map((x, i) => `<p class="${x.id === 'yo' ? 'synergy' : ''}">${i + 1}. ${esc(x.name)} · ${x.merit} de mérito · ${W.tier(x.merit)}</p>`).join('')}</div>
+      <h2>Escalera de mercenarios</h2><div class="panel">${ladder.map((x, i) => [x, i]).filter(([x, i]) => i < 10 || x.id === 'yo').map(([x, i]) => `<p class="${x.id === 'yo' ? 'synergy' : ''}">${i + 1}. ${esc(x.name)} · ${x.merit} de mérito · ${W.tier(x.merit)}</p>`).join('')}<p class="small dim">${ladder.length} en la escalera.</p></div>
       <p class="dim small">Sumas mérito con encargos, arena, festivales y jefes.</p>`;
   };
 
@@ -131,7 +131,7 @@
     if (!found) return `${back}<h1>Festival</h1><p>Las fiestas han terminado. Volverán.</p>`;
     const [id, f] = found;
     return `${back}<div class="pottery"><div class="inner center"><h1>${f.name}</h1><p>${D.cities[f.city].name}${f.god && D.gods[f.god] ? ` · en honor de ${D.gods[f.god][0]}` : ''}</p>${A.scene(f.city)}<div class="fiesta">${A.figure('lanza', 70)} ${A.figure('arco', 70)} ${A.figure('manto', 70)}</div></div></div>${dayLine()}${flashBox()}
-      <p class="small">Compites contra los cinco rivales. Cada prueba, una vez.</p>
+      <p class="small">Compites contra cinco rivales. Cada prueba, una vez.</p>
       ${Object.entries(D.contests).map(([c, [name, attrs]]) => `<button class="choice" data-act="competir" data-v="${id}:${c}" ${W.entered(save, id, c) || !save.actionBlocksLeft ? 'disabled' : ''}>
         <b>${f.tests?.[Object.keys(D.contests).indexOf(c)] || name}${W.entered(save, id, c) ? ' (hecha)' : ''}</b><span>Cuenta tu ${attrs.map((a) => D.attrs[a][0].toLowerCase()).join(' y ')} y tu nivel · 1 bloque</span></button>`).join('')}`;
   };

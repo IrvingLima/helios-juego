@@ -556,6 +556,8 @@
     }
     // Una zona que la partida no conocía empieza de cero.
     if (s.hero && isObj(s.zones)) s.zones = { ...stage2().zones, ...s.zones };
+    // Lo mismo con los rivales nuevos.
+    if (s.hero && isObj(s.rivals)) s.rivals = { ...stage2().rivals, ...s.rivals };
     return validate(s);
   }
 

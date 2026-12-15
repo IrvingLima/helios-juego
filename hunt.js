@@ -54,6 +54,8 @@
     if (boon(save, 'duo_presa')) { s.dodge += 0.1; s.crit += 0.1; }
     if (save.pet?.kind === 'mastin') s.atk += 3;
     for (const [k, v] of Object.entries(life().effect(save).stats || {})) s[k] += v;
+    const numen = typeof module !== 'undefined' ? require('./minor.js') : root.MINOR;
+    for (const [k, v] of Object.entries(numen.stats(save))) s[k] += v;
     const shape = far().shapeNow(save);
     if (shape) for (const [k, v] of Object.entries(shape.stats)) s[k] += v;
     for (const [id, bonus] of Object.entries(DATA.boonStats)) {
