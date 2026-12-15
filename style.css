@@ -162,7 +162,7 @@ button[aria-pressed="true"] { border: 2px solid var(--gold); }
 
 /* Movimiento y detalle */
 .entra { animation: entra 0.2s ease-out; }
-@keyframes entra { from { opacity: 0; transform: translateX(14px); } }
+@keyframes entra { from { opacity: 0; transform: translateY(10px); } }
 .vuela { position: fixed; left: 50%; top: 38%; z-index: 20; pointer-events: none; font-weight: 700; font-size: 1.2rem; color: var(--bg); background: var(--gold); border-radius: 999px; padding: 0.2rem 0.9rem; white-space: nowrap; animation: vuela 1.1s ease-in forwards; }
 @keyframes vuela { 0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -34vh) scale(0.7); } }
 .loot { animation: botin 0.22s cubic-bezier(.2,1.6,.4,1) backwards; position: relative; overflow: hidden; }
@@ -273,3 +273,8 @@ button.bond { display: flex; gap: 0.6rem; width: 100%; text-align: left; align-i
 .pips i { display: inline-block; width: 14px; height: 14px; margin-right: 4px; border-radius: 50%; border: 2px solid var(--gold); vertical-align: -2px; } .pips i.on { background: var(--gold); }
 .flow { flex-wrap: nowrap; gap: 0.15rem; } .flow span { flex: 1 1 0; min-width: 0; padding: 0.3rem 0.1rem; font-size: 0.7rem; } .flow em { font-size: 0.75rem; }
 .numen.won { border-color: var(--gold); }
+
+/* Auditoría: sin desborde al entrar de lado, y letra pequeña legible en iPhone */
+html { overflow-x: clip; }
+small { font-size: max(0.85em, 12.5px); }
+.flow span { font-size: max(0.7rem, 12px); }
