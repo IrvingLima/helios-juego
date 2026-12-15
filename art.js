@@ -41,30 +41,71 @@
       <g transform="translate(12 12)" fill="none" stroke="#eadfc6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[e.charge]}"/></g></svg>`;
   }
 
-  // Siluetas de figura negra, pensadas para ir sobre barro cocido.
-  const BODY = '<circle cx="30" cy="14" r="6"/><path d="M30 7c7-4 12 1 9 9l-3-5ZM26 21h9l4 20-5 3 7 24h-6l-9-22-8 22h-6l8-26-4-4Z"/>';
+  // Siluetas de figura negra: cuerpo en negro y detalles «incisos» en barro, como en la cerámica.
+  const cut = (d, w = 0.9) => `<path d="${d}" fill="none" stroke="#c0633c" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const eye = (x, y) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#c0633c"/>`;
+  // Piernas en zancada, faldellín y torso de perfil, mirando a la derecha.
+  const BODY = '<path d="M24 39 17 52l-2 14-5 3v2h11l1-4 3-12 7-9 3 10 4 8 1 5h10v-2l-6-3-3-9-4-17Z"/>'
+    + '<path d="M22 22c4-3 12-3 15 0l-3 11 3 9-7-2-3 4-5-4 2-8Z"/>'
+    + '<path d="M26 8c5-3 11 0 10 6l2 3-3 1-1 3-4 1v2h-4v-3c-4-2-4-9 0-12Z"/>';
+  const BODY_CUTS = eye(33, 13) + cut('M23 33h11M25 36l-2 6M30 36v5M33 35l3 6M18 52l5 3M34 49l6-2');
   const FIGURES = {
-    lanza: BODY + '<path d="M48 4h2v66h-2ZM49 0l4 9h-8Z"/><circle cx="21" cy="33" r="11"/>',
-    arco: BODY + '<path d="M46 10c14 14 14 34 0 48l-1-2c11-13 11-31 0-44ZM45 10h1v48h-1ZM22 33h32v2H22Z"/>',
-    manto: BODY + '<path d="M25 22c-10 8-12 26-13 40h16l6-32ZM46 16h2v54h-2Z"/>',
+    // Hoplita: casco con penacho, lanza, escudo redondo y grebas.
+    lanza: BODY + '<path d="M22 14c-3-12 12-16 19-7-5-2-9-1-10 2 6 0 8 4 7 7l-4-3-2 8h-3v-5l-4-1Z"/><path d="M50 8h2v63h-2ZM51 0l3 10h-6Z"/>'
+      + BODY_CUTS + cut('M23 7c4-4 11-4 15 0M26 3l3 3M32 2l1 4') + '<circle cx="21" cy="33" r="12.5"/>' + cut('M21 23.5a9.5 9.5 0 1 0 .1 0M21 28l-4 8h8Z'),
+    // Arquera: moño, arco tenso, flecha y aljaba.
+    arco: BODY + '<circle cx="24" cy="9" r="4"/><path d="M14 18l5-2 8 22-5 2ZM13 12l3 6-3 1-2-5ZM17 10l2 6-3 1Z"/>'
+      + '<path d="M45 6c13 12 13 36 0 48l-1-2c9-12 9-32 0-44ZM35 23l11 6v2l-13-5ZM22 29h34v2H22ZM54 27l6 3-6 3Z"/>'
+      + BODY_CUTS + cut('M45 7 24 30 45 53', 0.6) + cut('M25 8l-3 3M17 22l6 3'),
+    // Caminante: manto largo plegado, sombrero de ala y bastón.
+    manto: BODY + '<path d="M22 22c-9 9-12 28-12 45l8-3 6 4 5-6 1-22 4-17-6-2Z"/><path d="M19 9c6-6 18-6 24 0l-7 1c-3-3-8-3-10 0Z"/><path d="M46 14h2v57h-2ZM44 14c0-5 8-5 8 0h-2c0-2-4-2-4 0Z"/>'
+      + BODY_CUTS + cut('M22 26c-5 10-8 24-8 36M26 30c-2 10-5 20-5 32M23 23l10 6M13 62l5-2 6 3 4-4'),
   };
   const figure = (name, height = 96) =>
     `<svg height="${height}" width="${height * 0.833}" viewBox="0 0 60 72" fill="#15100c" aria-hidden="true">${FIGURES[name]}</svg>`;
 
   // Enemigos, mirando hacia la izquierda (hacia tu héroe).
   const FOES = {
-    hombre: '<circle cx="30" cy="14" r="6"/><path d="M25 21h10l5 22-5 2 6 25h-6l-7-22-7 22h-6l8-28-9 8-3-3 10-12ZM4 24l3-2 14 18-3 2Z"/>',
-    lobo: '<path d="M3 34l12-6 3-10 5 8 20 3c6 0 10-4 14-12 2 10-2 16-7 19l3 8-4 20h-5l1-18-16-1-5 8 1 11h-5l-2-13-6-12-9-1Z"/>',
-    jabali: '<path d="M4 44c0-12 10-22 24-22l5-7 3 7c14 1 22 10 22 22l-6 8 2 16h-6l-4-13-18 1-3 12h-6l1-14-8-5-7 1Z"/><path d="M7 45c-6 2-6-6-2-9 0 4 2 5 5 5Z"/>',
-    cangrejo: '<path d="M14 48c0-20 32-20 32 0l-6 6H20ZM14 44 4 34c-4-6 0-12 6-12l-3 7 6 3 4-7c4 5 3 11-2 13l5 6ZM46 44l10-10c4-6 0-12-6-12l3 7-6 3-4-7c-4 5-3 11 2 13l-5 6ZM18 52 6 64l4 2 12-11ZM42 52l12 12-4 2-12-11ZM26 54l-4 14h4l5-13ZM34 54l4 14h-4l-5-13Z"/>',
-    satiro: '<circle cx="30" cy="18" r="6"/><path d="M26 14c-6-1-7-7-4-10 0 5 3 6 6 7ZM34 14c6-1 7-7 4-10 0 5-3 6-6 7ZM25 25h10l4 20 6 9-7 8 4 8h-7l-3-9 5-7-7-6-7 8 6 6-6 8h-6l5-9-6-7 8-12-10 4-2-4 11-8Z"/>',
-    sombra: '<path d="M30 6c10 0 14 8 12 16l8 30 6 16-9-5-5 8-6-9-7 9-5-9-10 6 6-20 3-26c-3-9 0-16 7-16Z"/><circle cx="25" cy="16" r="2" fill="#c0633c"/><circle cx="34" cy="16" r="2" fill="#c0633c"/>',
-    centauro: '<circle cx="20" cy="10" r="6"/><path d="M16 17h9l5 17 16 1c8 0 9 8 11 20l-4 1-3-10-3 6 5 18h-5l-7-16-12 1-3 15h-5l1-19-7-11-1-12-9 5-2-4 11-9ZM2 12l3-1 9 26-3 1Z"/>',
-    serpiente: '<circle cx="26" cy="12" r="6"/><path d="M29 6c12-2 14 10 8 20l-4-8ZM22 19h10l2 20c14 4 22 14 16 22-7 10-30 10-40 4l4-4c10 4 26 3 28-3 1-4-4-8-14-9l-8-10 1-10-12 4-1-4 12-8Z"/>',
+    hombre: '<path d="M36 39l7 13 2 14 5 3v2H39l-1-4-3-12-7-9-3 10-4 8-1 5H10v-2l6-3 3-9 4-17Z"/><path d="M38 22c-4-3-12-3-15 0l3 11-3 9 7-2 3 4 5-4-2-8Z"/><path d="M34 8c-5-3-11 0-10 6l-4 6 5-1c1 4 3 6 8 5v-2c5-3 5-11 1-14Z"/>'
+      + '<path d="M3 20l3-3 18 16-3 4ZM2 14c5-4 10 0 9 6l-5 3c-4-1-6-5-4-9Z"/>' + eye(27, 13) + cut('M26 33h11M35 36l2 6M22 22c3 3 6 3 8 2M5 17l4 4M24 19l6 2M17 52l-5 3'),
+    lobo: '<path d="M2 36l10-4 4-6 2-14 6 10 4-8 2 12c8 2 16 0 24 4 4-4 3-12 6-16 3 8 1 18-3 22l1 8-2 8 4 14h-6l-6-14-3-6c-6 2-12 2-18 0l-4 8-8 12H9l9-16 1-8-7-4-8 2Z"/>'
+      + eye(19, 28) + cut('M4 37l10 1M10 39l2 3 2-3M24 34c3 4 3 10 0 14M46 30c-5 4-5 12 0 16M30 40h10M30 43h8M27 30l3-4M32 31l3-4M37 32l3-4'),
+    jabali: '<path d="M3 46c0-6 6-10 10-12 3-12 16-18 30-14 10 3 16 12 15 24l-5 8 3 14h-6l-6-13c-6 2-13 2-19 0l-5 13h-6l4-15c-5-1-9 1-15-5Z"/><path d="M12 33l-2-14 10 9ZM22 22l2-7 4 6 4-7 3 7 5-5 1 7 6-3-1 8Z"/><path d="M57 34c5-1 5-6 2-8 1 3-1 4-4 4Z"/>'
+      + '<path d="M9 50c-8 1-9-8-4-12-1 4 2 7 7 7Z" fill="#eadfc6"/>' + eye(16, 37) + cut('M4 45h3M22 30c-5 6-5 16 1 22M44 28c7 5 7 16 1 22M28 36l4 4M34 34l4 4M40 36l3 4'),
+    cangrejo: '<path d="M12 48c0-24 36-24 36 0l-7 8H19ZM13 45 4 36c-6-8-2-18 8-18l-5 8 7 4 4-10c6 6 5 15-1 18l4 5ZM47 45l9-9c6-8 2-18-8-18l5 8-7 4-4-10c-6 6-5 15 1 18l-4 5ZM18 52 4 62v8l4-6 14-6ZM42 52l14 10v8l-4-6-14-6ZM24 55l-8 13 2 4 12-15ZM36 55l8 13-2 4-12-15ZM23 32l-2-8h4l2 8ZM33 32l2-8h4l-2 8Z"/>'
+      + eye(23, 23) + eye(37, 23) + cut('M18 44c6-9 18-9 24 0M22 48c4-5 12-5 16 0M26 52h8M8 24l4 4M52 24l-4 4'),
+    satiro: '<path d="M24 24c4-3 10-3 13 0l-1 12 6 10-6 10 5 13v3H30l2-4-5-11 6-9-7-4-7 9 6 7-8 14h-7l1-3 6-11-6-7 9-14-1-6-10 8-3-3 14-13Z"/>'
+      + '<path d="M28 7c6-2 11 3 9 9l-2 3 1 6-6-4-5 3 1-6-4-1 3-4ZM28 8c-8-2-8-7-4-8-1 4 2 5 6 5ZM35 8c6-5 10-3 9 0-3-2-5-1-7 2ZM40 44c10 2 12-6 16-10 0 10-6 18-15 16Z"/><path d="M4 26l16-4v3L5 30ZM6 30l-1 8h2l2-9Z"/>'
+      + eye(28, 12) + cut('M24 17l6 2M29 30c2 3 5 3 6 0M32 42l4 4M16 58l4 3M34 58l4-2'),
+    sombra: '<path d="M30 3c12 0 17 10 14 19l7 26 8 18-10-6-4 10-7-10-7 14-6-13-8 9 1-12-13 8 9-20 3-24C13 12 20 3 30 3Z"/>'
+      + '<path d="M17 28 2 38l3 2-5 6 9-4 2-3 10-5Z"/>' + '<ellipse cx="25" cy="16" rx="3" ry="2" fill="#eadfc6"/><ellipse cx="36" cy="16" rx="3" ry="2" fill="#eadfc6"/>' + cut('M26 26c3 3 7 3 10 0M22 32c-1 10-4 18-8 24M32 34c0 12-2 18-4 24M40 30c2 10 5 18 9 24'),
+    centauro: '<path d="M16 22c3-3 10-3 12 0l1 14c10 0 20-2 24 5 5-1 7 4 6 16l-4-9-3 4 3 8-3 11h-5l3-12-6-7c-5 3-11 3-17 1l-2 10 3 8h-5l-5-9 2-11-6-10Z"/>'
+      + '<circle cx="21" cy="12" r="7"/><path d="M17 16l-3 9 7-4 5 3-1-8ZM26 8l5 6-4 1Z"/><path d="M4 2l3-1 12 34-3 1ZM3 0l7 4-5 5Z"/><path d="M17 26 7 22l-2 4 12 7Z"/>'
+      + eye(18, 11) + cut('M17 26l8 3M19 31h9M29 37c-3 5-2 11 2 13M45 40c-4 4-4 10 1 12M36 42h6M15 17l8 1'),
+    serpiente: '<path d="M27 16c10 4 12 12 8 20s1 12 10 14c14 4 16 18 2 20-12 3-34 2-38-6 4-4 9-3 12-1 8 2 22 2 24-2s-7-6-15-7c-9-2-13-9-9-18 2-5 4-8 2-12Z"/>'
+      + '<path d="M29 6C20 2 10 6 6 14l9 1-8 6c6 5 16 4 22-2 6-5 6-11 0-13ZM22 6l-2-6 7 5ZM30 7l5-7v10Z"/><path d="M7 18l-7 1 3 2-3 3 8-4Z"/>'
+      + eye(18, 10) + cut('M11 15l8 1M31 20l-4 3M36 30l-6 2M32 40l-4 4M36 48l-4 5M46 53l-3 6M55 58l-6 5M30 62l-1 7M42 63v7M18 62l3 7'),
   };
   // Los rivales usan las figuras de héroe, mirando hacia ti.
   const foe = (name, height = 96) =>
     `<svg height="${height}" width="${height * 0.833}" viewBox="0 0 60 72" fill="#15100c" aria-hidden="true">${FOES[name] || `<g transform="translate(60 0) scale(-1 1)">${FIGURES[name]}</g>`}</svg>`;
+
+  // Banda ilustrada de cada lugar de la ciudad (360 x 74).
+  const col = (x) => `<path d="M${x} 12h22v4h-4l-1 50h4v4h-20v-4h4l-1-50h-4Z"/>` + cut(`M${x + 9} 20v42M${x + 13} 20v42`);
+  const jar = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M8 0h12v4h-3v5c10 6 9 22-1 33h-4C2 31 1 15 11 9V4H8ZM11 10C2 7 1 18 7 19M17 10c9-3 10 8 4 9"/>${cut('M5 20h18M7 26h14')}</g>`;
+  const at = (name, x, y, k = 0.85, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -k : k} ${k})">${FIGURES[name]}</g>`;
+  const sea = (y) => `<path d="M0 ${y}q15-7 30 0${' t30 0'.repeat(11)}" fill="none" stroke="#15100c" stroke-width="2.5"/>`;
+  const BANDS = {
+    agora: () => '<path d="M30 26l10-16h70l10 16q-11 9-22 0-11 9-23 0-11 9-22 0-12 9-23 0ZM38 26h3v44h-3ZM110 26h3v44h-3ZM36 50h80v5H36Z"/>' + jar(52, 12, 0.9) + jar(82, 12, 0.9) + at('manto', 150, 8) + at('lanza', 270, 8, 0.85, true) + jar(300, 30),
+    templos: () => col(40) + col(84) + col(254) + col(298) + '<path d="M28 10 71 0l43 10ZM242 10l43-10 43 10ZM160 70V52h40v18ZM168 52c-8-12 6-14 6-26 10 8 14 14 8 26Z"/>' + at('manto', 108, 8),
+    gimnasio: () => at('lanza', 60, 8) + at('arco', 130, 8) + at('lanza', 290, 8, 0.85, true) + '<circle cx="232" cy="36" r="22" fill="none" stroke="#15100c" stroke-width="3"/><circle cx="232" cy="36" r="11" fill="none" stroke="#15100c" stroke-width="3"/><circle cx="232" cy="36" r="3"/><path d="M218 56l-8 14h4l8-12ZM246 56l8 14h-4l-8-12Z"/>',
+    puerto: () => '<path d="M110 46h140l-14 18h-108c-10-2-18-14-18-18ZM246 46c12-6 14-20 8-28 16 6 12 26 0 34ZM178 6h4v40h-4ZM182 8c30 4 40 18 40 32h-40ZM178 8c-24 8-34 20-36 32h36Z"/>' + cut('M124 54h104') + '<g>' + [140, 158, 176, 194, 212].map((x) => `<path d="M${x} 60l-10 14h3l10-13Z"/>`).join('') + '</g>' + sea(68) + at('manto', 40, 6),
+    taberna: () => '<path d="M120 46h120v6H120ZM128 52h5v18h-5ZM227 52h5v18h-5ZM142 34h14l-3 12h-8ZM202 34h14l-3 12h-8Z"/>' + jar(168, 4) + at('manto', 62, 10) + at('manto', 300, 10, 0.85, true) + jar(20, 26) + jar(322, 30, 0.9),
+    taller: () => '<path d="M230 70V30c0-24 60-24 60 0v40ZM246 70V48c0-14 28-14 28 0v22Z" fill-rule="evenodd"/><path d="M254 68c-6-10 6-12 4-22 10 8 12 14 8 22ZM140 46h46l-6 8h-8v10h10v6h-36v-6h10V54h-6ZM160 22l22 10-4 8-22-10ZM170 34l-18 12-3-3 16-14Z"/>' + at('manto', 76, 9) + jar(316, 26),
+    casa: () => '<path d="M86 34 180 4l94 30ZM100 34h8v36h-8ZM252 34h8v36h-8ZM160 70V42h34v28ZM126 44h18v12h-18ZM216 44h18v12h-18Z"/>' + cut('M177 46v22M135 44v12M225 44v12M126 26h108') + jar(56, 26) + '<path d="M300 70h30v-8h-30ZM306 62c-6-10 8-12 8-26 10 10 14 18 8 26Z"/>',
+    puerta: () => '<path d="M70 70V16h14v8h14v-8h14v8h14v-8h14v54ZM230 70V16h14v8h14v-8h14v8h14v-8h14v54ZM140 70V26h80v44h-14V52c0-24-52-24-52 0v18Z"/>' + cut('M70 40h70M70 54h70M220 40h70M220 54h70M98 24v16M112 40v14M262 24v16') + at('lanza', 26, 8) + at('lanza', 334, 8, 0.85, true),
+  };
+  const band = (place) => BANDS[place] ? `<svg class="band" viewBox="0 0 360 74" preserveAspectRatio="xMidYMid meet" fill="#15100c" aria-hidden="true">${BANDS[place]()}</svg>` : '';
 
   // La Acrocorinto, el templo en la cima y el mar.
   const skyline = `<svg class="skyline" viewBox="0 0 360 90" preserveAspectRatio="xMidYMax slice" fill="#15100c" aria-hidden="true">
@@ -73,5 +114,5 @@
     <path d="M104 24h40l-20-11ZM108 12h0M107 24h4v-1h-4ZM109 23h3v-9h-3ZM118 23h3v-12h-3ZM127 23h3v-12h-3ZM136 23h3v-9h-3Z"/>
     <path d="M0 84q15-6 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" fill="none" stroke="#c0633c" stroke-width="2"/></svg>`;
 
-  root.ART = { icon, emblem, figure, foe, skyline };
+  root.ART = { icon, emblem, figure, foe, skyline, band };
 })(this);

@@ -97,7 +97,7 @@
       const boss = typeof id !== 'string' || id === DATA.ruin.boss || Object.values(DATA.zones).some((z) => z.boss === id);
       const known = typeof id === 'string' && (save.bestiary[id]?.kills || 0) >= (boon(save, 'r_ojo') ? 1 : 3);
       // Poder invocado: media vida. Ira divina: las bestias pegan más. Ninguno entra en la arena.
-      const heat = mods.fresh ? 1 : 1 + 0.1 * save.heat;
+      const heat = (mods.fresh ? 1 : 1 + 0.1 * save.heat) * (mods.threat || 1);
       let foe = save.divine.invoked && !mods.fresh ? Math.ceil(maxFoe * heat / 2) : Math.round(maxFoe * heat);
       const rage = (save.divine.wrath && !mods.fresh ? 1.15 : 1) * heat;
       if (boon(save, 'duo_espuma') && fights.length) hp = Math.min(me.maxHp, hp + Math.round(me.maxHp / 5));
@@ -186,11 +186,14 @@
   const party = (zone, r) => [0, 1, 2].map(() => DATA.zones[zone].enemies[Math.floor(r() * 3)]);
 
   // Probabilidad honesta: se ensaya la misma pelea 60 veces.
+  // Cuanto más por debajo del nivel de la zona, más fuertes pegan y aguantan sus bestias.
+  const threat = (save, zone) => 1 + Math.min(0.75, Math.max(0, (DATA.zones[zone]?.min || 0) - save.hero.level) * 0.15);
+
   function risk(save, zone, boss) {
     let wins = 0;
     for (let i = 0; i < 60; i++) {
       const r = E.rng(`${save.seed}|riesgo|${zone}|${i}`);
-      if (simulate(save, boss ? [DATA.zones[zone].boss] : party(zone, r), r).win) wins++;
+      if (simulate(save, boss ? [DATA.zones[zone].boss] : party(zone, r), r, { threat: threat(save, zone) }).win) wins++;
     }
     const chance = wins / 60;
     return { chance, label: chance >= 0.9 ? 'seguro' : chance >= 0.55 ? 'arriesgado' : 'desesperado' };
@@ -242,7 +245,7 @@
     if (!spend(save)) return NO_BLOCKS;
 
     const r = E.rng(`${save.seed}|pelea|${save.fights++}`);
-    const sim = simulate(save, party(zone, r), r);
+    const sim = simulate(save, party(zone, r), r, { threat: threat(save, zone) });
     const mult = DATA.reward[save.config.dificultad] * (mode === 'barrido' ? 0.7 : 1);
     if (save.divine.invoked) { save.divine.invoked = false; save.divine.power = null; }
     const out = { ok: true, zone, mode, ...sim, loot: [], gold: 0, xp: 0, titles: [], levelUp: 0, lost: 0 };
@@ -477,7 +480,7 @@
     return { ok: true, text: `El cofre trae 40 dracmas, 2 de bronce y ${DATA.items[loot.id][0]}.` };
   }
 
-  const HUNT = { bossReward, giveItem, matPrice, stats, simulate, risk, hunt, gather, useHerb, equip, sell, buy, buyPrice, price, upgrade, upgradeCost, draftOptions, chooseDraft, synergyWith, synergies, traits, itemStats, isWorn, hasSet, commissions, event, claimChest };
+  const HUNT = { threat, bossReward, giveItem, matPrice, stats, simulate, risk, hunt, gather, useHerb, equip, sell, buy, buyPrice, price, upgrade, upgradeCost, draftOptions, chooseDraft, synergyWith, synergies, traits, itemStats, isWorn, hasSet, commissions, event, claimChest };
   if (node) module.exports = HUNT;
   else root.HUNT = HUNT;
 })(this);

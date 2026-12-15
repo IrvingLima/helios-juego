@@ -42,5 +42,6 @@
     require('./region-margenes.js');
     require('./region-abajo.js');
     require('./data15.js');
+    require('./region-mundo.js');
   }
 })(this);

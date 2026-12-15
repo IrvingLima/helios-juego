@@ -15,39 +15,41 @@
     return f.in <= 5 ? `<p class="small">${f.name} en ${D.cities[f.city].name}: ${f.in === 0 ? 'abierto ahora' : `faltan ${f.in} días`}.</p>` : '';
   };
 
+  const dangerWord = (a) => (a < 0.15 ? 'bajo' : a < 0.34 ? 'medio' : 'alto');
+  const routeButton = (save, id, r) => {
+    const cost = W.fare(save, id), length = W.days(save, id);
+    const to = D.cities[r.ends.find((c) => c !== save.currentCityId)].name;
+    return `<button class="choice" data-act="viajar" data-v="${id}" ${save.hero.gold >= cost ? '' : 'disabled'}><b>${to}: ${r.name}</b>
+      <span>${r.sea ? 'Mar' : 'Tierra'} · ${length} ${length === 1 ? 'día' : 'días'} · ${cost ? cost + ' dracmas' : 'sin coste'} · peligro ${dangerWord(r.ambush)}. ${r.text}</span></button>`;
+  };
   // Ficha de la ciudad tocada en el mapa.
-  const picked = (save) => {
-    const entry = Object.entries(D.cities).find(([, c]) => c.name === ui.picked);
-    if (!entry) return '';
-    const [id, c] = entry;
-    const way = Object.values(D.routes).find((r) => r.ends.includes(id) && r.ends.includes(save.currentCityId));
-    return `<div class="panel"><b>${c.name}</b><br><span class="small">${id === save.currentCityId ? 'Estás aquí.' : way ? `Hay ruta directa: ${way.name}.` : 'No hay ruta directa desde aquí.'}</span></div>`;
+  const card = (save) => {
+    const id = ui.picked;
+    const c = D.cities[id];
+    if (!c) return '<p class="small dim">Toca una ciudad para ver su ficha.</p>';
+    const ways = Object.entries(D.routes).filter(([, r]) => r.ends.includes(id) && r.ends.includes(save.currentCityId) && id !== save.currentCityId);
+    const hunts = Object.values(D.zones).filter((z) => z.city === id);
+    const own = window.POLIS?.data[id];
+    const god = c.god && D.gods[c.god] ? D.gods[c.god][0] : '';
+    return `<div class="panel rise ficha"><h3>${c.name}${c.region ? ` <span class="small dim">· ${c.region}</span>` : ''}</h3><p class="small">${c.note || ''}</p>
+      <p class="small">${god ? `Dios dominante: ${god}. ` : ''}Tu fama aquí: ${save.hero.doxaByCity[id] || 0}.${own ? ` Solo aquí: ${own.name.toLowerCase()}.` : ''}</p>
+      ${hunts.length ? `<p class="small">Peligro: ${hunts.map((z) => `${z.name} (nv. ${z.level})`).join(' · ')}.</p>` : '<p class="small">Sin zonas de caza.</p>'}
+      ${id === save.currentCityId ? '<p class="small"><b>Estás aquí.</b></p>' : ways.length ? '' : `<p class="small dim">Sin ruta directa desde aquí${c.isle ? ': se llega en barco propio' : ''}.</p>`}</div>
+      ${ways.map(([rid, r]) => routeButton(save, rid, r)).join('')}`;
   };
   actions.ciudadmapa = (v) => { ui.picked = v; UI.render(true); };
+  actions.zoom = (v) => { ui.zoom = +v; UI.render(true); };
 
   screens.mapa = () => {
     const save = UI.save;
-    const here = D.cities[save.currentCityId].pos;
-    const links = Object.values(D.routes).map((r) => {
-      const [a, b] = r.ends.map((c) => D.cities[c].pos);
-      return `M${a}Q${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 + (r.sea ? 34 : -10)} ${b}`;
-    }).join('');
     const ways = Object.entries(D.routes).filter(([, r]) => r.ends.includes(save.currentCityId));
+    const zoom = ui.zoom || 2.6;
     return `<h1>Mapa</h1>
-      <div class="pottery"><div class="inner center"><svg viewBox="0 0 320 214" width="100%" role="img" aria-label="Mapa de Grecia con sus ciudades y rutas" fill="none" stroke="#15100c" stroke-width="2.5">
-      <path d="M0 30q40 20 90 12t80 14q30 14 60-6t90-20"/><path d="${links}" stroke-dasharray="4 7"/>
-      ${Object.values(D.cities).filter((c) => !c.isle).map((c) => `<g data-act="ciudadmapa" data-v="${c.name}"><circle cx="${c.pos[0]}" cy="${c.pos[1]}" r="16" fill="transparent" stroke="none"/><circle cx="${c.pos[0]}" cy="${c.pos[1]}" r="7"/><text x="${Math.min(c.pos[0] + 11, 262)}" y="${c.pos[1] - 6}" fill="#15100c" stroke="none" font-family="serif" font-size="15">${c.name}</text></g>`).join('')}
-      ${city().isle ? '' : `<circle cx="${here[0]}" cy="${here[1]}" r="4" fill="#15100c"/>`}</svg></div></div>
-      <p>Estás en <b>${city().name}</b>. ${save.hero.gold} dracmas.</p>${picked(save)}${flashBox()}${hpBar()}
+      <div class="row zooms"><button data-act="zoom" data-v="2.6" aria-pressed="${zoom > 1}">Región</button><button data-act="zoom" data-v="1" aria-pressed="${zoom === 1}">Mundo</button></div>
+      <div class="pottery"><div class="mapbox">${MAPA.svg(save, zoom, ui.picked)}</div></div>
+      <p>Estás en <b>${city().name}</b>. ${save.hero.gold} dracmas.</p>${card(save)}${flashBox()}${hpBar()}
       <h2>Rutas desde aquí</h2>
-      ${ways.map(([id, r]) => {
-        const cost = W.fare(save, id);
-        const length = W.days(save, id);
-        const to = D.cities[r.ends.find((c) => c !== save.currentCityId)].name;
-        const danger = r.ambush < 0.15 ? 'bajo' : r.ambush < 0.34 ? 'medio' : 'alto';
-        return `<button class="choice" data-act="viajar" data-v="${id}" ${save.hero.gold >= cost ? '' : 'disabled'}><b>${to}: ${r.name}</b>
-          <span>${length} ${length === 1 ? 'día' : 'días'} · ${cost ? cost + ' dracmas' : 'sin coste'} · peligro ${danger}. ${r.text}</span></button>`;
-      }).join('')}
+      ${ways.map(([id, r]) => routeButton(save, id, r)).join('') || '<p class="dim">No hay rutas: zarpa en tu barco.</p>'}
       ${save.contracts.length ? `<h2>Encargos que llevas</h2>${save.contracts.map((c) => `<div class="panel">${esc(c.title)}<br><span class="small dim">Antes del día ${c.deadline}: ${c.gold} dracmas</span></div>`).join('')}` : ''}
       <p class="dim small">Viajar gasta días del mundo. Al salir de una ruina te llevas lo ganado.</p>`;
   };
@@ -55,6 +57,7 @@
   screens.viaje = () => {
     const t = ui.trip;
     return `<h1>Llegas a ${D.cities[t.to].name}</h1>
+      ${D.routes[t.route] ? `<div class="pottery">${MAPA.trip(D.routes[t.route].ends.find((c) => c !== t.to), t.to, D.routes[t.route].sea, t.lines.some((l) => /salen al paso|asaltan/.test(l)))}</div>` : ''}
       <div class="panel rise"><h3>El camino</h3>${t.lines.map((l) => `<p>${esc(l)}</p>`).join('')}</div>
       ${t.news.length ? `<div class="panel rise"><h3>Noticias al llegar</h3>${t.news.map((n) => `<p>${esc(n)}</p>`).join('')}</div>` : ''}
       <button class="primary wide" data-act="ir" data-v="ciudad">Entrar en ${D.cities[t.to].name}</button>`;

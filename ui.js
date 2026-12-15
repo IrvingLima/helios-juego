@@ -132,12 +132,13 @@
   const spent = () => Object.values(ui.draft.attrs).reduce((a, b) => a + b, 0) - 18;
   const POINTS = 6;
 
+  const portrait = (d) => `<div class="pottery"><div class="herocard">${A.figure(d.path === 'cazador' ? 'arco' : d.path === 'guerrero' ? 'lanza' : 'manto', 110)}<div class="center">${A.emblem(d, 84)}<p><b>${D.lineages[d.lineage][0]}</b><br>${D.paths[d.path][0]}</p></div></div></div>`;
   screens.crear = () => {
     const d = ui.draft;
     let body;
     if (ui.step === 0) {
       body = `<fieldset><legend>Polis de origen</legend>${Object.entries(D.origins).map(([v, [n, god, note]]) => choice('set', `origin:${v}`, d.origin === v, n, `${god}. ${note}`)).join('')}</fieldset>
-        <fieldset><legend>Linaje</legend>${Object.entries(D.lineages).map(([v, [n, gold, mods, note]]) => choice('set', `lineage:${v}`, d.lineage === v, n,
+        ${portrait(d)}<fieldset><legend>Linaje</legend>${Object.entries(D.lineages).map(([v, [n, gold, mods, note]]) => choice('set', `lineage:${v}`, d.lineage === v, n,
           `${note} ${gold} dracmas. ${Object.entries(mods).map(([k, m]) => `${D.attrs[k][0]} ${m > 0 ? '+' : ''}${m}`).join(', ')}.`)).join('')}</fieldset>
         <fieldset><legend>Camino inicial</legend>${Object.entries(D.paths).map(([v, [n, mods, note]]) => choice('set', `path:${v}`, d.path === v, n,
           `${note} ${Object.keys(mods).map((k) => `${D.attrs[k][0]} +1`).join('')}.`)).join('')}</fieldset>`;
@@ -153,7 +154,7 @@
       body = `<label class="field" for="nombre">Nombre</label><input type="text" id="nombre" data-bind="draft.name" maxlength="24" value="${esc(d.name)}" autocomplete="off">
         ${ui.error ? `<p role="alert"><b>${ui.error}</b></p>` : ''}
         <fieldset><legend>Figura</legend><div class="chips">${Object.entries(D.figures).map(([v, n]) => choice('set', `figure:${v}`, d.figure === v, n)).join('')}</div></fieldset>
-        <div class="pottery"><div class="herocard">${A.figure(d.figure, 90)}<div class="center">${A.emblem(d)}</div></div></div>
+        <div class="pottery"><div class="herocard">${A.figure(d.figure, 130)}<div class="center">${A.emblem(d, 140)}</div></div></div>
         <fieldset><legend>Color del escudo</legend><div class="chips">${Object.entries(D.fields).map(([v, [n]]) => choice('set', `field:${v}`, d.field === v, n)).join('')}</div></fieldset>
         <fieldset><legend>Emblema</legend><div class="chips">${Object.entries(D.charges).map(([v, n]) => choice('set', `charge:${v}`, d.charge === v, n)).join('')}</div></fieldset>
         <label class="field" for="lema">Lema</label><input type="text" id="lema" data-bind="draft.motto" maxlength="40" value="${esc(d.motto)}">
@@ -292,7 +293,7 @@
         return `<div class="panel">${itemLine(i)}
         <button class="wide" data-act="mejorar" data-v="${i.uid}" ${lack.length ? `disabled data-why="Te faltan ${lack.join(', ')}."` : ''}>Mejorar (${c.gold} dracmas, ${c.bronce} bronce, ${c.piel} piel)</button></div>`; }).join('')}`;
     return `<button data-act="ir" data-v="ciudad">Volver a la ciudad</button>
-      <h1>${A.icon(ico, 28)} ${name}</h1>${flavor(desc)}${dayLine()}<p class="small">${save.hero.gold} dracmas</p>${flashBox()}${body}
+      <h1>${A.icon(ico, 28)} ${name}</h1><div class="pottery place">${A.band(ui.place)}</div>${flavor(desc)}${dayLine()}<p class="small">${save.hero.gold} dracmas</p>${flashBox()}${body}
       <p class="dim small">${later || ''}</p>`;
   };
 
@@ -355,14 +356,13 @@
   screens.combate = () => {
     const f = ui.fight;
     return `<h1>${f.title || D.zones[f.zone].name}</h1>
-      <div class="pottery"><div class="fighters">
-        <div id="me">${A.figure(save.hero.figure, 110)}<div class="bar hp"><i id="hp-me" style="width:${(100 * f.start) / f.maxHp}%"></i></div><span id="pop-me" class="pop"></span></div>
-        <div id="foe"><span id="foe-art"></span><div class="bar hp"><i id="hp-foe" style="width:100%"></i></div><span id="pop-foe" class="pop"></span></div>
-      </div></div>
+      <div class="pottery arena"><div class="fighters">
+        <div id="me">${A.figure(save.hero.figure, 110)}<div class="bar hp"><i id="hp-me" style="width:${(100 * f.start) / f.maxHp}%"></i></div><span id="pop-me" class="pop"></span><b id="n-me" class="hpn">${f.start} / ${f.maxHp}</b></div>
+        <div id="foe"><span id="foe-art"></span><div class="bar hp"><i id="hp-foe" style="width:100%"></i></div><span id="pop-foe" class="pop"></span><b id="n-foe" class="hpn"></b></div>
+      </div>
+      <div id="controls"><div class="row speeds">${[1, 2, 3].map((n) => `<button data-act="velocidad" data-v="${n}" aria-pressed="${settings.speed === n}">×${n}</button>`).join('')}<button data-act="saltar">Saltar</button></div></div></div>
       <p id="foe-name" class="center"></p><p id="fight-log" class="center" role="status"></p>
-      <div id="fight-end"></div>
-      <div id="controls"><div class="row speeds">${[1, 2, 3].map((n) => `<button data-act="velocidad" data-v="${n}" aria-pressed="${settings.speed === n}">×${n}</button>`).join('')}</div>
-        <button class="wide" data-act="saltar">Saltar al resultado</button></div>`;
+      <div id="fight-end"></div>`;
   };
 
   const $ = (id) => document.getElementById(id);
@@ -372,6 +372,8 @@
     $('foe-art').innerHTML = A.foe(fight.art, 110);
     $('foe-name').textContent = fight.name;
     $('hp-foe').style.width = '100%';
+    $('n-foe').textContent = `${fight.maxFoe} / ${fight.maxFoe}`;
+    $('foe').querySelector('#foe-art').classList.remove('down');
   }
 
   function play(i = 0, j = -1) {
@@ -386,6 +388,8 @@
       $('fight-log').textContent = ev.text;
       $('hp-me').style.width = `${(100 * ev.hp) / f.maxHp}%`;
       $('hp-foe').style.width = `${(100 * ev.foe) / fight.maxFoe}%`;
+      $('n-me').textContent = `${Math.max(0, ev.hp)} / ${f.maxHp}`;
+      $('n-foe').textContent = `${Math.max(0, ev.foe)} / ${fight.maxFoe}`;
       const pop = $(`pop-${target}`);
       pop.textContent = ev.type === 'miss' ? 'fallo' : ev.type === 'block' ? 'bloqueo' : ev.type === 'heal' ? `+${ev.dmg}` : ev.dmg ? `-${ev.dmg}` : '';
       pop.className = `pop ${ev.type}`;
@@ -396,7 +400,10 @@
       else if (ev.type === 'hit') tone([ev.who === 'h' ? 220 : 160]);
       else if (ev.type === 'heal') tone([523, 659]);
       // Golpe final a cámara lenta.
-      if (j === fight.events.length - 1) wait = 1100;
+      if (j === fight.events.length - 1) {
+        wait = 1100;
+        animate(target === 'me' ? 'me' : 'foe', 'remate');
+      }
     }
     const [ni, nj] = j + 1 < fight.events.length ? [i, j + 1] : [i + 1, -1];
     playTimer = setTimeout(() => play(ni, nj), wait / settings.speed);
@@ -443,6 +450,8 @@
     showFoe(last);
     $('hp-me').style.width = `${(100 * ui.fight.hp) / ui.fight.maxHp}%`;
     $('hp-foe').style.width = `${(100 * last.events.at(-1).foe) / last.maxFoe}%`;
+    $('n-me').textContent = `${Math.max(0, ui.fight.hp)} / ${ui.fight.maxHp}`;
+    $('n-foe').textContent = `${Math.max(0, last.events.at(-1).foe)} / ${last.maxFoe}`;
     $(last.win ? 'foe-art' : 'me').classList.add('down');
     $('fight-log').textContent = '';
     $('fight-end').innerHTML = summary();
@@ -463,7 +472,7 @@
         return `<button class="choice rise" data-act="elegir" data-v="${id}"><b>${name}</b><span>${desc}</span>
           ${H.synergyWith(save, id).map((s) => `<span class="synergy">Sinergia: ${s[0]}. ${s[3]}</span>`).join('')}</button>`;
       }).join('')}
-      <button class="wide" data-act="elegir" data-v="ofrenda">Ofrecerlo a los dioses <span class="dim small">(+${D.offeringGold} dracmas)</span></button>
+      <button class="wide" data-act="elegir" data-v="ofrenda">Ofrecerlo a los dioses <span class="dim small">(+${D.offeringGold} dracmas)</span></button><p class="small dim">Renuncias a la mejora de este nivel a cambio de dracmas.</p>
       <button class="wide" data-act="ir" data-v="ciudad">Decidir luego</button>`;
   };
 
@@ -564,17 +573,19 @@
   // ---- render y acciones ----
 
   const NAV = [['ciudad', 'Ciudad', 'muralla'], ['mapa', 'Mapa', 'mapa'], ['personaje', 'Personaje', 'persona'], ['relaciones', 'Relaciones', 'vinculo'], ['album', 'Álbum', 'album']];
-  const CITY = ['ciudad', 'lugar', 'zonas', 'zona', 'mercado', 'draft', 'regreso', 'diario', 'arena', 'ruina', 'viaje', 'festival', 'casa', 'buzon', 'dioses', 'bendicion', 'evento', 'ceremonia', 'llegada'];
+  const CITY = ['polis', 'ciudad', 'lugar', 'zonas', 'zona', 'mercado', 'draft', 'regreso', 'diario', 'arena', 'ruina', 'viaje', 'festival', 'casa', 'buzon', 'dioses', 'bendicion', 'evento', 'ceremonia', 'llegada'];
   const IN_GAME = [...CITY, 'mapa', 'personaje', 'relaciones', 'album', 'persona', 'linaje', 'duelo', 'muerte', 'reino', 'vida', 'gestas', 'travesia', 'alla', 'cocina', 'debate', 'tarjeta'];
 
   function render(keepScroll) {
     const y = window.scrollY;
+    const before = window.FX?.before(app);
     const forced = save && IN_GAME.includes(ui.screen) && window.forcedScreen?.();
     if (forced) ui.screen = forced;
     app.innerHTML = screens[ui.screen]();
     nav.hidden = !!forced || !IN_GAME.includes(ui.screen);
     nav.innerHTML = NAV.map(([v, n, i]) => `<button data-act="ir" data-v="${v}" ${ui.screen === v || (v === 'ciudad' && CITY.includes(ui.screen)) || (v === 'relaciones' && ui.screen === 'persona') ? 'aria-current="page"' : ''}>${A.icon(i)}${n}</button>`).join('');
     explain();
+    window.FX?.after(app, before, ui.screen, save);
     window.scrollTo(0, keepScroll ? y : 0);
   }
 
