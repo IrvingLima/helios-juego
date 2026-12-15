@@ -72,7 +72,7 @@
       gimnasio: ['Gimnasio', 'laurel', 'Arena, aceite y gente que compite.', ''],
       puerto: ['Puerto', 'barco', 'Lequeo mira al oeste; Céncreas, al este.', ''],
       taberna: ['Taberna', 'anfora', 'Vino aguado y noticias de segunda mano.', ''],
-      taller: ['Taller', 'martillo', 'El bronce corintio se paga bien fuera.'],
+      taller: ['Taller', 'martillo', 'El buen bronce se paga bien fuera.'],
       casa: ['Casa', 'casa', 'Un techo, un altar y tu arcón.', ''],
       puerta: ['Puerta', 'muralla', 'Caminos hacia el Istmo y hacia Argos.', 'El rastro de cada bestia empieza aquí.'],
     },
@@ -89,14 +89,14 @@
       descargar: { place: 'puerto', label: 'Descargar un barco', gold: 9, xp: 6, news: true, text: 'Cobras la jornada y oyes lo que cuentan los marineros.', more: 'El casco trae sal de medio mar.' },
       rumores: { place: 'taberna', label: 'Escuchar rumores', xp: 7, attr: 'mente', bonus: 'xp', news: true, text: 'Te quedas con lo que parece cierto.', more: 'La mitad de la sala jura haber visto lo mismo de tres formas distintas.' },
       forjar: { place: 'taller', label: 'Trabajar el bronce', gold: 11, xp: 7, attr: 'destreza', bonus: 'gold', text: 'La pieza queda bien y se vende el mismo día.', more: 'El horno no perdona una distracción.' },
-      patrullar: { place: 'puerta', label: 'Patrullar el camino', gold: 5, xp: 15, attr: 'fuerza', bonus: 'xp', text: 'Los carros pasan sin incidentes mientras vigilas.', more: 'Al caer la tarde el polvo del Istmo lo tiñe todo.' },
+      patrullar: { place: 'puerta', label: 'Patrullar el camino', gold: 5, xp: 15, attr: 'fuerza', bonus: 'xp', text: 'Los carros pasan sin incidentes mientras vigilas.', more: 'Al caer la tarde el polvo del camino lo tiñe todo.' },
     },
     // ---- Etapa 1 ----
     // Enemigo: nombre, vida, ataque, defensa, xp, dracmas, silueta, material, debilidad.
     enemies: {
       cangrejo: ['Cangrejo de roca', 18, 7, 2, 10, 3, 'cangrejo', 'bronce', 'La juntura bajo la pinza.'],
       perro: ['Perro cimarrón', 17, 8, 0, 10, 2, 'lobo', 'colmillo', 'Huye del fuego y del golpe de frente.'],
-      bandido: ['Salteador del Istmo', 24, 8, 1, 13, 6, 'hombre', 'bronce', 'Baja la guardia al presumir.'],
+      bandido: ['Salteador de caminos', 24, 8, 1, 13, 6, 'hombre', 'bronce', 'Baja la guardia al presumir.'],
       lobo: ['Lobo gris', 34, 13, 2, 22, 5, 'lobo', 'piel', 'El flanco, cuando mira a la manada.'],
       jabali: ['Jabalí', 48, 14, 3, 26, 6, 'jabali', 'colmillo', 'No sabe girar en plena carga.'],
       satiro: ['Sátiro pendenciero', 38, 13, 2, 24, 9, 'satiro', 'piel', 'La flauta lo distrae.'],

@@ -60,10 +60,10 @@
 
   // Zoom 1: el mundo entero. Zoom 2.6: la región, con todos los nombres.
   function svg(save, zoom, picked) {
-    const z = zoom > 1 ? 1.9 : 0.62;
+    const z = Math.max(0.62, Math.min(3, zoom * 0.73));
     const s = (n) => Math.round((n / z) * 10) / 10;
     const here = save.currentCityId;
-    const known = ['corinto', 'atenas', 'esparta', 'larisa', 'rodas', 'maronea', 'troya', 'cnoso', 'mitilene', 'olimpia', 'delfos'];
+    const known = ['corinto', 'esparta', 'larisa', 'rodas', 'maronea', 'troya', 'mitilene'];
     const lines = Object.values(D.routes).map((r) => {
       const [a, b] = r.ends.map(at);
       if (!a || !b) return '';
@@ -72,7 +72,7 @@
     }).join('');
     const towns = Object.keys(GEO).filter((id) => D.cities[id]).map((id) => {
       const [x, y] = at(id), [, , dx, dy, anchor] = GEO[id];
-      const label = zoom > 1 || known.includes(id) || id === here || id === picked;
+      const label = zoom >= 2 || known.includes(id) || id === here || id === picked;
       return `<g data-act="ciudadmapa" data-v="${id}" role="button" aria-label="${D.cities[id].name}"><circle cx="${x}" cy="${y}" r="${s(17)}" fill="transparent"/>
         ${id === picked ? `<circle cx="${x}" cy="${y}" r="${s(12)}" fill="none" stroke="#15100c" stroke-width="${s(2.5)}"/>` : ''}
         <circle cx="${x}" cy="${y}" r="${s(id === here ? 7 : 5)}" fill="${id === here ? '#d6a84e' : '#15100c'}" stroke="#15100c" stroke-width="${s(2)}"/>

@@ -21,8 +21,8 @@
     return `<h2>Por conocer aquí</h2>${ids.map((id) => {
       const p = D.people[id];
       return P.present(save, id)
-        ? `<button class="choice" data-act="lugar" data-v="${p.place}"><b>${p.role}</b><span>Hoy en: ${D.places[p.place][0]}</span></button>`
-        : `<div class="panel"><b>${p.role}</b><br><span class="small dim">Suele estar en: ${D.places[p.place][0]}. Hoy no.</span></div>`;
+        ? `<button class="choice" data-act="lugar" data-v="${P.placeNow(save, id)}"><b>${p.name}</b><span>${p.role} · ahora en: ${D.places[P.placeNow(save, id)][0]}</span></button>`
+        : `<div class="panel"><b>${p.name}</b><br><span class="small dim">${p.role}. Suele estar en: ${D.places[p.place][0]}. Hoy no.</span></div>`;
     }).join('')}`;
   };
 
@@ -30,7 +30,7 @@
   const baseLugar = screens.lugar;
   screens.lugar = () => {
     const save = UI.save;
-    const here = Object.keys(D.people).filter((id) => D.people[id].city === save.currentCityId && D.people[id].place === ui.place && P.present(save, id));
+    const here = Object.keys(D.people).filter((id) => D.people[id].city === save.currentCityId && P.placeNow(save, id) === ui.place && P.present(save, id));
     let extra = here.length ? `<h2>Aquí está</h2>${here.map((id) => personButton(save, id)).join('')}` : '';
     if (ui.place === 'casa') extra = '<button class="primary wide" data-act="ir" data-v="casa">Entrar en casa</button>' + extra;
     if (ui.place === 'templos') extra = '<button class="wide" data-act="ir" data-v="dioses">Los dioses y el oráculo</button>' + extra;
@@ -111,7 +111,7 @@
       ${ids.length ? ids.map((id) => personButton(save, id)).join('') : '<p class="dim">Aún no conoces a nadie.</p>'}
       ${whereabouts(save)}
       ${save.pet ? `<h2>Tu perro</h2><div class="panel"><b>${esc(save.pet.name)}</b> <span class="small dim">· está en casa y te acompaña</span></div>` : ''}
-      <button class="wide" data-act="ir" data-v="casa">Casa</button>
+      <h2>Tu casa y tus dioses</h2><button class="wide" data-act="ir" data-v="casa">Casa</button>
       <button class="wide" data-act="ir" data-v="dioses">Dioses</button>`;
   };
 

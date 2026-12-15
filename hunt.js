@@ -93,7 +93,9 @@
     const fights = [];
     for (const id of foes) {
       const spec = typeof id === 'string' ? DATA.enemies[id] : id;
-      const [name, maxFoe, fAtk, fDef] = spec;
+      const [name, maxFoe, fAtk, baseDef] = spec;
+      // En zona segura también cede la armadura de las bestias.
+      const fDef = baseDef * Math.min(1, mods.threat || 1);
       const boss = typeof id !== 'string' || id === DATA.ruin.boss || Object.values(DATA.zones).some((z) => z.boss === id);
       const known = typeof id === 'string' && (save.bestiary[id]?.kills || 0) >= (boon(save, 'r_ojo') ? 1 : 3);
       // Poder invocado: media vida. Ira divina: las bestias pegan más. Ninguno entra en la arena.
@@ -101,6 +103,7 @@
       let foe = save.divine.invoked && !mods.fresh ? Math.ceil(maxFoe * heat / 2) : Math.round(maxFoe * heat);
       const rage = (save.divine.wrath && !mods.fresh ? 1.15 : 1) * heat;
       if (boon(save, 'duo_espuma') && fights.length) hp = Math.min(me.maxHp, hp + Math.round(me.maxHp / 5));
+      const top = foe;
       let blocked = false;
       let charmed = false;
       let opened = false;
@@ -112,7 +115,7 @@
         if (!sure && r() < 0.05) return log('h', 'miss', 0, 'Fallas el golpe.');
         const crit = sure || r() < me.crit;
         let dmg = me.atk * (0.85 + r() * 0.3) * mult * (known ? 1.15 : 1) * (crit ? 1.8 : 1);
-        if (has(save, 'remate') && foe < maxFoe * 0.3) dmg *= 1.5;
+        if (has(save, 'remate') && foe < top * 0.3) dmg *= 1.5;
         dmg = Math.max(1, Math.round(dmg - fDef));
         foe -= dmg;
         if (has(save, 'robo')) hp = Math.min(me.maxHp, hp + Math.ceil(dmg * 0.12));
@@ -150,7 +153,7 @@
         opened = true;
         if (has(save, 'doble') && r() < 0.25) strike(0.8, 'Doble golpe.');
         if (has(save, 'ola') && round % 3 === 0) strike(0.9, 'La ola de Poseidón rompe.');
-        if (syn.includes('rendicion') && !boss && foe > 0 && foe < maxFoe * 0.25) { foe = 0; log('h', 'hit', 0, 'El enemigo se rinde.'); }
+        if (syn.includes('rendicion') && !boss && foe > 0 && foe < top * 0.25) { foe = 0; log('h', 'hit', 0, 'El enemigo se rinde.'); }
         if (foe <= 0) break;
 
         if (has(save, 'encanto') && !charmed) { charmed = true; log('e', 'miss', 0, 'El encanto lo detiene.'); continue; }
@@ -177,7 +180,7 @@
         }
       }
       const win = foe <= 0 && hp > 0;
-      fights.push({ id: typeof id === 'string' ? id : 'rival', name, art: spec[6], maxFoe, events, win });
+      fights.push({ id: typeof id === 'string' ? id : 'rival', name, art: spec[6], maxFoe: top, events, win });
       if (!win) break;
     }
     return { fights, win: fights.length === foes.length && fights.every((f) => f.win), hp: Math.max(0, hp), start: me.hp, maxHp: me.maxHp };
@@ -187,7 +190,13 @@
 
   // Probabilidad honesta: se ensaya la misma pelea 60 veces.
   // Cuanto más por debajo del nivel de la zona, más fuertes pegan y aguantan sus bestias.
-  const threat = (save, zone) => 1 + Math.min(0.75, Math.max(0, (DATA.zones[zone]?.min || 0) - save.hero.level) * 0.15);
+  // En la zona segura, en cambio, las bestias se miden contigo (y pagan en proporción).
+  const threat = (save, zone) => {
+    const z = DATA.zones[zone];
+    if (!z) return 1;
+    if (z.safe) return Math.max(0.2, 0.72 * Math.min(1, (save.hero.level + 2) / (z.min + 2)));
+    return 1 + Math.min(0.75, Math.max(0, z.min - save.hero.level) * 0.15);
+  };
 
   function risk(save, zone, boss) {
     let wins = 0;
@@ -245,8 +254,9 @@
     if (!spend(save)) return NO_BLOCKS;
 
     const r = E.rng(`${save.seed}|pelea|${save.fights++}`);
+    const eased = z.safe ? Math.min(1, threat(save, zone) / 0.72) : 1;
     const sim = simulate(save, party(zone, r), r, { threat: threat(save, zone) });
-    const mult = DATA.reward[save.config.dificultad] * (mode === 'barrido' ? 0.7 : 1);
+    const mult = DATA.reward[save.config.dificultad] * (mode === 'barrido' ? 0.7 : 1) * eased;
     if (save.divine.invoked) { save.divine.invoked = false; save.divine.power = null; }
     const out = { ok: true, zone, mode, ...sim, loot: [], gold: 0, xp: 0, titles: [], levelUp: 0, lost: 0 };
 

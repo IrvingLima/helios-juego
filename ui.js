@@ -257,7 +257,7 @@
   screens.ciudad = () => {
     const h = save.hero;
     const fest = festivalBanner();
-    return `<div class="pottery city-head"><div class="inner center"><h1>${city().name}</h1>${A.skyline}</div></div>
+    return `<div class="pottery city-head"><div class="inner center"><h1>${city().name}</h1>${A.scene(save.currentCityId)}</div></div>
     ${dayLine()}<p class="small">Nivel ${h.level} · ${h.gold} dracmas · ${h.kleos} de kleos</p>${hpBar()}${flashBox()}
     ${save.actionBlocksLeft ? '' : '<p><b>Cae la noche. Duerme para empezar otro día.</b></p>'}
     ${fest.startsWith('<button') ? '' : fest}${homeBanner()}${divineBanner()}${realmBanner()}
@@ -279,7 +279,7 @@
     if (ui.place === 'templos') {
       const cost = E.offerCost(save);
       body += Object.entries(D.gods).map(([id, [n, domain, note, sym]]) => `<div class="panel"><div class="god">${A.icon(sym, 36)}<div><b>${n}</b><br>
-        <span class="dim small">${domain}. ${note}</span><br><span class="small">Favor ${save.gods[id].favour} · ${save.gods[id].rank}</span></div></div>
+        <span class="dim small">${domain}. ${save.currentCityId === 'corinto' || !/Istmo|Acrocorinto|Corinto/.test(note) ? note : `Tiene altar en ${city().name}.`}</span><br><span class="small">Favor ${save.gods[id].favour} · ${save.gods[id].rank}</span></div></div>
         <button class="wide" data-act="ofrenda" data-v="${id}" ${save.actionBlocksLeft && save.hero.gold >= cost ? '' : 'disabled'}>Ofrenda a ${n} <span class="dim small">(${cost} dracmas, 1 bloque)</span></button></div>`).join('');
     }
     if (ui.place === 'casa') body = `${hpBar()}<button class="primary wide" data-act="dormir">Dormir hasta el amanecer</button>`;
@@ -289,9 +289,9 @@
     if (ui.place === 'agora') body = '<button class="primary wide" data-act="ir" data-v="mercado">Abrir el mercado</button>' + body;
     if (ui.place === 'taller') body += `<h2>Mejorar equipo</h2><p class="small">Tienes ${save.materials.bronce} de bronce y ${save.materials.piel} de piel.</p>
       ${save.inventory.filter((i) => i.plus < 3).map((i) => { const c = H.upgradeCost(i, save); const lack = [['dracmas', c.gold - save.hero.gold], ['bronce', c.bronce - save.materials.bronce], ['piel', c.piel - save.materials.piel]]
-        .filter(([, n]) => n > 0).map(([k, n]) => `${n} de ${k}`);
+        .filter(([, n]) => n > 0).map(([k, n]) => (k === 'dracmas' ? `${n} ${n === 1 ? 'dracma' : 'dracmas'}` : `${n} de ${k}`));
         return `<div class="panel">${itemLine(i)}
-        <button class="wide" data-act="mejorar" data-v="${i.uid}" ${lack.length ? `disabled data-why="Te faltan ${lack.join(', ')}."` : ''}>Mejorar (${c.gold} dracmas, ${c.bronce} bronce, ${c.piel} piel)</button></div>`; }).join('')}`;
+        <button class="wide" data-act="mejorar" data-v="${i.uid}" ${lack.length ? `disabled data-why="Te ${lack.length === 1 && /^1 /.test(lack[0]) ? 'falta' : 'faltan'} ${lack.join(', ')}."` : ''}>Mejorar (${c.gold} dracmas, ${c.bronce} bronce, ${c.piel} piel)</button></div>`; }).join('')}`;
     return `<button data-act="ir" data-v="ciudad">Volver a la ciudad</button>
       <h1>${A.icon(ico, 28)} ${name}</h1><div class="pottery place">${A.band(ui.place)}</div>${flavor(desc)}${dayLine()}<p class="small">${save.hero.gold} dracmas</p>${flashBox()}${body}
       <p class="dim small">${later || ''}</p>`;
@@ -434,7 +434,7 @@
       ${f.levelUp ? `<div class="levelup">${A.icon('laurel', 48)}<h3>Subes al nivel ${f.levelUp}</h3></div>` : ''}
       <p><b>+${f.gold} dracmas · +${f.xp} XP</b>${f.lost ? ` · pierdes ${f.lost} dracmas en la huida` : ''}</p>
       ${f.note ? `<p><b>${f.note}</b></p>` : ''}
-      ${f.win || f.mode === 'arena' ? '' : '<p class="dim">Vuelves con 1 de vida. Cúrate con hierbas o duerme.</p>'}
+      ${f.win || f.mode === 'arena' ? '' : `<p class="dim">Vuelves con 1 de vida. Cúrate con hierbas o duerme.</p>${f.gold || f.xp || f.loot.length ? '<p class="small">Conservas lo que ganaste a los que venciste antes de caer.</p>' : ''}`}
       ${f.titles.map((t) => `<p><b>Título nuevo: ${esc(t)}</b></p>`).join('')}
       ${groupLoot(f.loot).map(lootCard).join('') || '<p class="dim">Sin botín esta vez.</p>'}
       ${save.hero.pendingDrafts ? '<button class="primary wide" data-act="ir" data-v="draft">Elegir mejora de nivel</button>' : ''}
@@ -530,7 +530,7 @@
     for (const c of D.regions.flatMap((r) => Object.values(r.cities || {}))) places.push([went(c.name), 'muralla', c.name, went(c.name) ? c.note : 'Al final de un camino.']);
     const beasts = Object.entries(D.enemies).map(([id, e]) => {
       const b = save.bestiary[id];
-      return [!!b, e[6], e[0], !b ? 'Se esconde en alguna zona.' : `Vencidos: ${b.kills}. ${b.kills >= 3 ? `Debilidad: ${e[8]} Le haces un 15 % más.` : `Su debilidad se revela al vencer ${3 - b.kills} más.`}`];
+      return [!!b?.kills, e[6], e[0], !b ? 'Se esconde en alguna zona.' : !b.kills ? 'Visto, sin vencer.' : `Vencidos: ${b.kills}. ${b.kills >= 3 ? `Debilidad: ${e[8]} Le haces un 15 % más.` : `Su debilidad se revela al vencer ${3 - b.kills} más.`}`];
     });
     const gear = Object.entries(D.items).map(([id, i]) => [save.found.includes(id), 'anfora', i[0], D.rarities[i[2]][0]]);
     for (const [id, [name, text]] of Object.entries(D.pantheon)) gods.push([MYTH.has(save, id), 'templo', name, MYTH.has(save, id) ? D.verbs[id] : text]);
@@ -597,7 +597,7 @@
       if (!why) {
         const cost = b.textContent.match(/(\d+) dracmas/) || b.textContent.match(/Comprar por (\d+)/);
         if (/bloque/.test(b.textContent) && !save.actionBlocksLeft) why = 'Sin bloques: duerme para seguir.';
-        else if (cost && save.hero.gold < +cost[1]) why = `Te faltan ${cost[1] - save.hero.gold} dracmas.`;
+        else if (cost && save.hero.gold < +cost[1]) why = cost[1] - save.hero.gold === 1 ? 'Te falta 1 dracma.' : `Te faltan ${cost[1] - save.hero.gold} dracmas.`;
       }
       if (why) b.insertAdjacentHTML('beforeend', `<span class="why">${why}</span>`);
     });

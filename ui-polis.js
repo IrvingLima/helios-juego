@@ -3,6 +3,7 @@
   const D = DATA, E = ENGINE, H = HUNT;
   const { screens, actions, ui, flashBox, dayLine, hpBar, apply, go } = UI;
   const save = () => UI.save;
+  const lacks = (n) => (n === 1 ? 'Te falta 1 dracma.' : `Te faltan ${n} dracmas.`);
 
   const atlas = (s) => {
     if (!s.atlas || typeof s.atlas !== 'object') s.atlas = {};
@@ -19,7 +20,7 @@
   const spend = (s, key, cost = 0) => {
     if (doneToday(s, key)) return 'Ya lo hiciste hoy. Vuelve mañana.';
     if (s.actionBlocksLeft < 1) return 'Sin bloques: duerme para seguir.';
-    if (s.hero.gold < cost) return `Te faltan ${cost - s.hero.gold} dracmas.`;
+    if (s.hero.gold < cost) return lacks(cost - s.hero.gold);
     s.actionBlocksLeft--;
     s.hero.gold -= cost;
     atlas(s).used[key] = s.worldDay;
@@ -91,7 +92,7 @@
         .map(([n, c, p, m]) => [n, `${c} dracmas · ${Math.round(p * 100)} % · devuelve ${Math.round(c * m)}`, s.hero.gold >= c]),
       play: (s, i) => {
         const [c, p, m] = [[20, 0.85, 1.3], [30, 0.55, 2], [40, 0.3, 3.5]][i];
-        if (s.hero.gold < c) return no(`Te faltan ${c - s.hero.gold} dracmas.`);
+        if (s.hero.gold < c) return no(lacks(c - s.hero.gold));
         s.hero.gold -= c;
         if (roll(s, 'carga') >= p) return yes(`La nave no vuelve. Pierdes ${c} dracmas.`);
         s.hero.gold += Math.round(c * m);
@@ -104,6 +105,83 @@
         : yes('El humo te hace toser. Hoy no.', reward(s, { xp: 6 }))) },
     micenas: { name: 'Las tumbas', tomb: true, text: 'Tres cámaras. Cada una paga más; si algo cede, pierdes lo que llevas encima.' },
   };
+
+  // Ciudades con una acción propia: cada opción es [texto, ayuda, qué pasa].
+  // test: se intenta con un atributo · swap: se cambian cosas · guess: se adivina.
+  const MAT = (id) => D.materials[id][0].toLowerCase();
+  const test = (label, attr, hard, win, lose = 'Hoy no sale.') => ({ label, help: (s) => `${D.attrs[attr][0]} · ${Math.round(odds(s, attr, hard) * 100)} %`,
+    run: (s) => {
+      if (roll(s, label) >= odds(s, attr, hard)) return yes(lose, reward(s, { xp: 5 }));
+      const { mat, ...rest } = win.get;
+      const gains = reward(s, rest);
+      if (mat) { s.materials[mat[0]] += mat[1]; gains.push(`+${mat[1]} ${MAT(mat[0])}`); }
+      return yes(win.text, gains);
+    } });
+  const swap = (label, give, get, text) => ({ label,
+    help: () => `Das ${Object.entries(give).map(([k, n]) => `${n} ${k === 'gold' ? 'dracmas' : MAT(k)}`).join(' y ')}`,
+    ok: (s) => Object.entries(give).every(([k, n]) => (k === 'gold' ? s.hero.gold : s.materials[k]) >= n),
+    run: (s) => {
+      for (const [k, n] of Object.entries(give)) if (k === 'gold') s.hero.gold -= n; else s.materials[k] -= n;
+      const { heal, mat, ...rest } = get;
+      const gains = reward(s, rest);
+      if (mat) { s.materials[mat[0]] += mat[1]; gains.push(`+${mat[1]} ${MAT(mat[0])}`); }
+      if (heal) { s.hero.wounds = 0; gains.push('Heridas curadas'); }
+      return yes(text, gains);
+    } });
+  const own = (name, text, list) => ({ name, text,
+    options: (s) => list.map((o) => [o.label, o.help(s), o.ok ? o.ok(s) : true]),
+    play: (s, i) => (list[i].ok && !list[i].ok(s) ? no('No te llega para eso.') : list[i].run(s)) });
+
+  Object.assign(POLIS, {
+    calidon: own('La batida del jabalí', 'Aquí todo se mide contra una bestia que ya murió. Sus nietos siguen en las viñas.', [
+      test('Seguir el rastro', 'destreza', 4, { text: 'Los encuentras antes del mediodía.', get: { xp: 30, mat: ['colmillo', 2] } }),
+      test('Esperar de frente', 'fuerza', 5, { text: 'Aguantas la carga y los viñadores pagan.', get: { gold: 35, kleos: 1 } }, 'Te pasan por encima de las viñas.')]),
+    tegea: own('El asilo de Atenea Alea', 'El templo protege a quien entra: nadie te toca dentro.', [
+      swap('Acogerte al asilo', { gold: 12 }, { heal: true, god: ['atenea', 8] }, 'Duermes entre columnas y amaneces entero.'),
+      swap('Ofrendar una piel', { piel: 1 }, { xp: 20, god: ['artemisa', 15] }, 'La sacerdotisa la cuelga junto a la del gran jabalí.')]),
+    yolco: own('El astillero del Argo', 'De aquí salieron los argonautas y todavía se construye con prisa.', [
+      test('Cargar maderos', 'fuerza', 4, { text: 'Cobras la jornada completa.', get: { gold: 22, xp: 12 } }),
+      test('Ajustar las cuadernas', 'destreza', 5, { text: 'El maestro te regala el bronce sobrante.', get: { xp: 20, mat: ['bronce', 2] } })]),
+    larisa: own('La doma', 'Llanura de caballos: aquí se te juzga por cómo caes.', [
+      test('Domar un potro', 'voluntad', 4, { text: 'Deja de tirarte. El dueño paga.', get: { gold: 30, xp: 10 } }, 'Comes polvo tres veces.'),
+      test('Carrera a pelo', 'destreza', 5, { text: 'Llegas primero por un cuello.', get: { kleos: 2, gold: 20 } })]),
+    egas: own('El banquete del rey', 'En la vieja capital se decide todo con una copa en la mano.', [
+      test('Beber y callar', 'voluntad', 4, { text: 'Escuchas lo que no debías.', get: { xp: 30, mat: ['hierba', 2] } }, 'Te acuestas antes que las noticias.'),
+      test('Brindar con ingenio', 'carisma', 5, { text: 'El rey ríe y te lanza una bolsa.', get: { gold: 45, kleos: 1 } }, 'El brindis cae en silencio.')]),
+    maronea: own('El trueque tracio', 'Puerta del norte: la moneda sirve menos que lo que traes.', [
+      swap('Hierbas por plata', { hierba: 2 }, { gold: 24 }, 'El jinete huele el atado y paga.'),
+      swap('Pieles por colmillos', { piel: 2 }, { mat: ['colmillo', 2] }, 'Cambio hecho sin una palabra.')]),
+    calcis: own('Las corrientes del Euripo', 'El agua cambia de sentido varias veces al día y la ciudad apuesta sobre ello.', [0, 1].map((i) => ({
+      label: ['Apostar: va al norte', 'Apostar: va al sur'][i], help: () => '15 dracmas · doblas si aciertas', ok: (s) => s.hero.gold >= 15,
+      run: (s) => { s.hero.gold -= 15; if (roll(s, 'euripo') < 0.5) return yes('La corriente gira al revés.'); s.hero.gold += 32; return yes('Aciertas con la marea.', ['+17 dracmas']); } }))),
+    delos: own('Los peregrinos', 'Isla santuario: aquí no se nace ni se muere, se peregrina.', [
+      test('Guiar a los peregrinos', 'carisma', 4, { text: 'Te dejan una ofrenda por el camino andado.', get: { gold: 18, god: ['apolo', 10] } }),
+      swap('Coronar el altar de cuernos', { gold: 15 }, { kleos: 1, god: ['apolo', 20] }, 'El humo sube recto.')]),
+    cnoso: own('Los ecos del laberinto', 'Todo en esta ciudad tiene un corredor de más.', [
+      test('Trazar el mapa de un corredor', 'mente', 4, { text: 'Vuelves por donde entraste, con algo en la mano.', get: { xp: 30, mat: ['bronce', 2] } }, 'Sales por otra puerta, sin nada.'),
+      test('Saltar al toro', 'destreza', 6, { text: 'La plaza entera grita tu nombre.', get: { kleos: 3, gold: 30 } }, 'Ruedas por la arena.')]),
+    rodas: own('A la sombra del Coloso', 'Puerto que mira al sur y un gigante de bronce en boca de todos.', [
+      test('Subir al andamio del coloso', 'voluntad', 4, { text: 'Remachas una placa y te pagan en metal.', get: { xp: 15, mat: ['bronce', 3] } }),
+      swap('Meter mercancía en un barco', { bronce: 2 }, { gold: 30 }, 'El armador paga al contado.')]),
+    mitilene: own('El certamen de versos', 'En Lesbos un buen verso paga la cena y uno malo se recuerda.', [
+      test('Componer algo nuevo', 'mente', 5, { text: 'La taberna lo repite al día siguiente.', get: { kleos: 2, xp: 20 } }, 'Se oye toser.'),
+      test('Cantar uno antiguo', 'carisma', 3, { text: 'Corean contigo y pasan el cuenco.', get: { gold: 18 } })]),
+    quios: own('Mástique y vino', 'La isla vive de una resina que no sale en otro sitio y de un vino negro.', [
+      test('Sangrar lentiscos', 'destreza', 4, { text: 'Las lágrimas salen limpias.', get: { gold: 25, mat: ['hierba', 1] } }),
+      swap('Comprar un ánfora de vino negro', { gold: 20 }, { heal: true, god: ['dioniso', 12] }, 'Bebes con los de la isla y se te va el dolor.')]),
+    lemnos: own('La fragua de Hefesto', 'El suelo humea y los herreros dicen que el cojo trabaja debajo.', [
+      swap('Fundir bronce con los herreros', { gold: 20 }, { mat: ['bronce', 3] }, 'El crisol no se queja.'),
+      test('Aguantar el calor del fuelle', 'voluntad', 5, { text: 'El maestro inclina la cabeza.', get: { xp: 35, god: ['hefesto', 12] } }, 'Sales a respirar antes de tiempo.')]),
+    itaca: own('El hogar y el arco', 'Isla pequeña a la que todo el mundo quiere volver.', [
+      swap('Sentarte junto al fuego', { hierba: 1 }, { heal: true, xp: 10 }, 'Nadie te pregunta nada hasta que has comido.'),
+      test('Tensar el arco viejo', 'fuerza', 6, { text: 'La cuerda canta. La sala enmudece.', get: { kleos: 3, xp: 30 } }, 'No cede ni un dedo.')]),
+    troya: own('Guardia en las murallas', 'La guerra no se ha ido: se turna.', [
+      test('Vigilar la puerta Escea', 'voluntad', 4, { text: 'Turno sin sorpresas y paga de soldado.', get: { gold: 28, xp: 15 } }),
+      test('Salir en escaramuza', 'fuerza', 5, { text: 'Vuelves con bronce ajeno.', get: { kleos: 2, mat: ['bronce', 3] } }, 'Vuelves corriendo.')]),
+    xanto: own('El fuego que no se apaga', 'La piedra arde sola desde que cayó la Quimera.', [
+      swap('Ofrecer un colmillo a las llamas', { colmillo: 1 }, { xp: 30, god: ['apolo', 12] }, 'El fuego se pone azul un instante.'),
+      test('Templar la punta en la llama', 'destreza', 5, { text: 'El metal queda como nuevo y sobra.', get: { xp: 15, mat: ['bronce', 2] } })]),
+  });
 
   const CHANCE = [0.85, 0.65, 0.45];
   const LOOT = [18, 30, 55];
@@ -136,7 +214,7 @@
 
   // Lugares ocultos: aparecen al explorar.
   const HIDDEN = [[1, 'santuario', 'Santuario del camino'], [3, 'cueva', 'Cueva de las ninfas'], [5, 'ruina', 'Ruina olvidada']];
-  const godOf = (s) => D.cities[s.currentCityId].god || { corinto: 'poseidon', atenas: 'atenea', argos: 'hera', esparta: 'ares', megara: 'poseidon', delfos: 'apolo', tebas: 'dioniso', calidon: 'artemisa', tegea: 'atenea', yolco: 'hefesto' }[s.currentCityId] || 'zeus';
+  const godOf = (s) => D.cities[s.currentCityId].god || { corinto: 'poseidon', atenas: 'atenea', argos: 'hera', esparta: 'ares', megara: 'poseidon', delfos: 'apolo', tebas: 'dioniso', calidon: 'artemisa', tegea: 'atenea', yolco: 'hefesto', delos: 'apolo', cnoso: 'zeus', itaca: 'atenea', troya: 'atenea', xanto: 'apolo', lemnos: 'hefesto' }[s.currentCityId] || 'zeus';
 
   function explore(s) {
     if (s.actionBlocksLeft < 1) return no('Sin bloques: duerme para seguir.');
@@ -151,7 +229,7 @@
   screens.polis = () => {
     const s = save(), city = s.currentCityId, a = atlas(s), p = POLIS[city];
     const n = a.explore[city] || 0;
-    const block = (key, cost = 0) => (doneToday(s, key) ? 'Ya lo hiciste hoy.' : !s.actionBlocksLeft ? 'Sin bloques: duerme para seguir.' : s.hero.gold < cost ? `Te faltan ${cost - s.hero.gold} dracmas.` : '');
+    const block = (key, cost = 0) => (doneToday(s, key) ? 'Ya lo hiciste hoy.' : !s.actionBlocksLeft ? 'Sin bloques: duerme para seguir.' : s.hero.gold < cost ? lacks(cost - s.hero.gold) : '');
     const btn = (act, v, label, help, why) => `<button class="choice" data-act="${act}" data-v="${v}" ${why ? `disabled data-why="${why}"` : ''}><b>${label}</b><span>${help || ''}</span></button>`;
     if (a.dive && a.dive.city === city) {
       return `<h1>Bajo tierra</h1>${hpBar()}${flashBox()}<div class="panel"><p>Cámara ${a.dive.floor + 1} de 3. Llevas <b>${a.dive.pot} dracmas</b>.</p></div>
@@ -201,9 +279,10 @@
     },
   });
 
+  const IDENTITY = Object.fromEntries(Object.entries(POLIS).filter(([, p]) => !p.tomb && !p.ask).map(([id, p]) => [id, p.text]));
   const base = screens.ciudad;
   screens.ciudad = () => base().replace('<h2>Lugares</h2>',
-    `<button class="choice polis" data-act="ir" data-v="polis"><b>${POLIS[save().currentCityId]?.name || 'Alrededores'}</b><span>${POLIS[save().currentCityId] ? 'Solo aquí · y los alrededores por explorar' : 'Explora y descubre lugares ocultos'}</span></button><h2>Lugares</h2>`);
+    `<button class="choice polis" data-act="ir" data-v="polis"><b>${POLIS[save().currentCityId]?.name || 'Alrededores'}</b><span>${POLIS[save().currentCityId] ? (IDENTITY[save().currentCityId] || 'Solo aquí · y los alrededores por explorar') : 'Explora y descubre lugares ocultos'}</span></button><h2>Lugares</h2>`);
 
   // Los trazos largos de «no probado»: se ven desde el primer día en Relaciones.
   const rel = screens.relaciones;

@@ -31,6 +31,13 @@
         out.dmg += (1 + save.hero.level / 2) * mult;
         out.guard *= 0.85;
         out.who = out.who || 'Brásidas empuja con el escudo.';
+      } else if (DATA.companions[id].kind === 'dmg') {
+        out.dmg += (2 + save.hero.level * 0.8) * mult;
+        out.who = out.who || DATA.companions[id].who;
+      } else if (DATA.companions[id].kind === 'guard') {
+        out.dmg += 2 * mult;
+        out.guard *= 0.87;
+        out.who = out.who || DATA.companions[id].who;
       } else out.dodge += 0.08 * mult;
     }
     return out;

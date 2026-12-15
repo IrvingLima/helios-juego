@@ -30,15 +30,16 @@
         ? suitors.map((id) => `<button class="wide" data-act="boda" data-v="${id}" ${off(m.house && gold >= price(D.wedding))}>Bodas con ${D.people[id].name} (${price(D.wedding)} dracmas)</button>`).join('') + (m.house ? '' : '<p class="small dim">Primero levanta un altar familiar.</p>')
         : '<p class="small dim">Un vínculo al máximo puede acabar en bodas.</p>';
 
+    const closed = save.myth.tabas.day === save.worldDay && save.myth.tabas.n >= 3;
     return `<button data-act="ir" data-v="ciudad">Volver a la ciudad</button><h1>Casa y vida</h1>${dayLine()}<p class="small">${gold} dracmas · era ${m.era}</p>${flashBox()}
       <h2>Casa</h2><div class="panel"><p><b>${D.house[m.house][0]}</b>. Rinde ${D.house[m.house][2]} dracmas al amanecer.</p>
         ${next ? `<button class="wide" data-act="casa" ${off(gold >= price(next[1]))}>${next[0]}: ${price(next[1])} dracmas <span class="small">(rinde ${next[2]})</span></button>` : ''}</div>
       <h2>Familia</h2><div class="panel">${family}</div>
-      <h2>Monturas</h2><div class="panel">${Object.entries(D.mounts).map(([id, [name, cost, text]]) => `<button class="choice" data-act="montura" data-v="${id}" aria-pressed="${m.mount === id}" ${off(m.mount !== id && gold >= price(cost) && (id !== 'pegaso' || m.era > 1))}><b>${name}${m.mount === id ? ' · tuya' : ` · ${price(cost)}`}</b><span>${text}</span></button>`).join('')}</div>
+      <h2>Monturas</h2><div class="panel">${Object.entries(D.mounts).map(([id, [name, cost, text]]) => `<button class="choice" data-act="montura" data-v="${id}" data-why="${m.mount === id ? 'Ya es tu montura.' : id === 'pegaso' && m.era <= 1 ? 'Solo en una vida posterior.' : gold < price(cost) ? `Te ${price(cost) - gold === 1 ? 'falta 1 dracma' : `faltan ${price(cost) - gold} dracmas`}.` : ''}" aria-pressed="${m.mount === id}" ${off(m.mount !== id && gold >= price(cost) && (id !== 'pegaso' || m.era > 1))}><b>${name}${m.mount === id ? ' · tuya' : ` · ${price(cost)}`}</b><span>${text}</span></button>`).join('')}</div>
       <h2>Ratos</h2><div class="panel">
         <button class="wide" data-act="pescar" ${off(save.actionBlocksLeft)}>Pescar en el puerto (1 bloque)</button>
-        <button class="wide" data-act="tabas" data-v="10" data-why="Necesitas 10 dracmas." ${off(gold >= 10)}>Tabas: apostar 10</button>
-        <button class="wide" data-act="tabas" data-v="25" data-why="Necesitas 25 dracmas." ${off(gold >= 25)}>Tabas: apostar 25</button>
+        <button class="wide" data-act="tabas" data-v="10" data-why="${closed ? 'La mesa se levantó por hoy.' : 'Necesitas 10 dracmas.'}" ${off(!closed && gold >= 10)}>Tabas: apostar 10</button>
+        <button class="wide" data-act="tabas" data-v="25" data-why="${closed ? 'La mesa se levantó por hoy.' : 'Necesitas 25 dracmas.'}" ${off(!closed && gold >= 25)}>Tabas: apostar 25</button>
         <p class="small dim">Cuatro caras distintas pagan 4 veces; sumar 17 o más, el doble. Tres partidas al día, solo dracmas del juego.</p></div>
       ${save.currentCityId === 'atenas' ? `<h2>Misterios</h2><div class="panel">${m.mysteries ? '<p>Eres iniciado.</p>'
         : `<button class="wide" data-act="iniciar" ${off(M.mysteriesOpen(save))}>Iniciarte (${price(D.mysteries.gold)} dracmas, 2 bloques)</button><p class="small dim">${M.mysteriesOpen(save) ? 'Las antorchas están encendidas.' : `Vuelven el día ${save.worldDay + D.mysteries.every - (save.worldDay % D.mysteries.every)}.`}</p>`}</div>` : ''}

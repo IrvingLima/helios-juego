@@ -51,6 +51,11 @@
     return p.city === save.currentCityId && save.worldDay % p.when[0] !== p.when[1];
   }
 
+  const placeNow = (save, id) => {
+    const p = DATA.people[id];
+    return p.spots ? p.spots[Math.max(0, Math.min(3, 4 - save.actionBlocksLeft))] : p.place;
+  };
+
   function meet(save, id) {
     if (!DATA.people[id] || save.relationships[id]) return no('Ya os conocéis.');
     if (!present(save, id)) return no('No está aquí.');
@@ -68,6 +73,7 @@
     if (b.talked !== save.worldDay) {
       b.talked = save.worldDay;
       gain(save, id, 3, 'Charlasteis.');
+      if (DATA.people[id].herb && level(save, id) >= 1) save.materials.hierba++;
     }
     const aside = crew().comment(save, id);
     return yes(aside ? `${line} ${aside}` : line);
@@ -222,7 +228,7 @@
 
   const unread = (save) => save.mail.filter((m) => !m.read).length;
 
-  const PEOPLE = { fresh, level, has, present, letter, gain, meet, talk, share, gift, promise, deliver, victory, secret, purify, drink, fights, recruit, errand, adopt, gatherBonus, tick, unread };
+  const PEOPLE = { placeNow, fresh, level, has, present, letter, gain, meet, talk, share, gift, promise, deliver, victory, secret, purify, drink, fights, recruit, errand, adopt, gatherBonus, tick, unread };
   if (node) module.exports = PEOPLE;
   else root.PEOPLE = PEOPLE;
 })(this);

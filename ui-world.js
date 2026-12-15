@@ -10,7 +10,10 @@
   };
 
   window.festivalBanner = () => {
-    const f = W.nextFestival(UI.save.worldDay);
+    const day = UI.save.worldDay;
+    const own = Object.values(D.festivals).filter((x) => x.city === UI.save.currentCityId)
+      .map((x) => ({ ...x, in: W.festivalOpen(x, day) ? 0 : W.festivalIn(x, day) })).sort((a, b) => a.in - b.in)[0];
+    const f = own && own.in <= 8 ? own : W.nextFestival(day);
     if (f.in === 0 && f.city === UI.save.currentCityId) return `<button class="primary wide" data-act="ir" data-v="festival">Hoy: ${f.name}</button>`;
     return f.in <= 5 ? `<p class="small">${f.name} en ${D.cities[f.city].name}: ${f.in === 0 ? 'abierto ahora' : `faltan ${f.in} días`}.</p>` : '';
   };
@@ -38,6 +41,7 @@
       ${ways.map(([rid, r]) => routeButton(save, rid, r)).join('')}`;
   };
   actions.ciudadmapa = (v) => { ui.picked = v; UI.render(true); };
+  const ZOOMS = [1, 1.6, 2.6, 3.6];
   actions.zoom = (v) => { ui.zoom = +v; UI.render(true); };
 
   screens.mapa = () => {
@@ -45,7 +49,8 @@
     const ways = Object.entries(D.routes).filter(([, r]) => r.ends.includes(save.currentCityId));
     const zoom = ui.zoom || 2.6;
     return `<h1>Mapa</h1>
-      <div class="row zooms"><button data-act="zoom" data-v="2.6" aria-pressed="${zoom > 1}">Región</button><button data-act="zoom" data-v="1" aria-pressed="${zoom === 1}">Mundo</button></div>
+      <div class="row zooms"><button data-act="zoom" data-v="2.6" aria-pressed="${zoom > 1}">Región</button><button data-act="zoom" data-v="1" aria-pressed="${zoom === 1}">Mundo</button>
+        ${[[-1, '−', 'Alejar'], [1, '+', 'Acercar']].map(([d, t, name]) => { const next = ZOOMS[ZOOMS.indexOf(zoom) + d]; return `<button class="pm" data-act="zoom" data-v="${next || zoom}" aria-label="${name}" ${next ? '' : 'disabled'}>${t}</button>`; }).join('')}</div>
       <div class="pottery"><div class="mapbox">${MAPA.svg(save, zoom, ui.picked)}</div></div>
       <p>Estás en <b>${city().name}</b>. ${save.hero.gold} dracmas.</p>${card(save)}${flashBox()}${hpBar()}
       <h2>Rutas desde aquí</h2>
@@ -56,11 +61,16 @@
 
   screens.viaje = () => {
     const t = ui.trip;
+    const meet = W.meetOptions(UI.save);
+    const card = meet ? `<div class="panel meet"><h2>${meet.title}</h2><p>${meet.text}</p>
+      ${meet.options.map(([label, help, ok], i) => `<button class="choice" data-act="encuentro" data-v="${i}" ${ok ? '' : 'disabled data-why="No te llega para eso."'}><b>${label}</b><span>${help}</span></button>`).join('')}</div>`
+      : ui.met ? `<div class="panel"><p>${ui.met}</p></div>` : '';
     return `<h1>Llegas a ${D.cities[t.to].name}</h1>
       ${D.routes[t.route] ? `<div class="pottery">${MAPA.trip(D.routes[t.route].ends.find((c) => c !== t.to), t.to, D.routes[t.route].sea, t.lines.some((l) => /salen al paso|asaltan/.test(l)))}</div>` : ''}
       <div class="panel rise"><h3>El camino</h3>${t.lines.map((l) => `<p>${esc(l)}</p>`).join('')}</div>
       ${t.news.length ? `<div class="panel rise"><h3>Noticias al llegar</h3>${t.news.map((n) => `<p>${esc(n)}</p>`).join('')}</div>` : ''}
-      <button class="primary wide" data-act="ir" data-v="ciudad">Entrar en ${D.cities[t.to].name}</button>`;
+      ${card}
+      ${meet ? '' : `<button class="primary wide" data-act="ir" data-v="ciudad">Entrar en ${D.cities[t.to].name}</button>`}`;
   };
 
   screens.diario = () => {
@@ -133,7 +143,15 @@
       persist();
       tone([294, 392, 494]);
       ui.trip = res;
+      ui.met = '';
       go('viaje');
+    },
+    encuentro: (v) => {
+      const res = W.meetChoose(UI.save, +v);
+      if (!res.ok) return apply(res);
+      ui.met = res.text;
+      persist();
+      UI.render(true);
     },
     encargo: (v) => {
       const c0 = W.board(UI.save).find((x) => x.id === v);

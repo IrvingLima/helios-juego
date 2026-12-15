@@ -24,6 +24,7 @@
   };
   const NO_BLOCKS = { ok: false, text: 'No te quedan bloques hoy. Duerme para seguir.' };
   const no = (text) => ({ ok: false, text });
+  const yes = (text) => ({ ok: true, text });
   // Ciudades unidas por alguna ruta.
   const neighbors = (id) => [...new Set(Object.values(DATA.routes).filter((r) => r.ends.includes(id)).map((r) => r.ends.find((c) => c !== id)))];
   const otherCity = (id, r = () => 0) => neighbors(id)[Math.floor(r() * neighbors(id).length)];
@@ -114,6 +115,83 @@
 
   // ---- viaje ----
 
+  // Encuentro con decisión: más probable cuanto más peligrosa la ruta, y nunca dos viajes seguidos sin él en ruta alta.
+  const MEET = ['peaje', 'bestia', 'viajero', 'santuario'];
+  function encounter(save, route) {
+    if (!save.atlas || typeof save.atlas !== 'object') save.atlas = {};
+    const a = save.atlas;
+    const r = E.rng(`${save.seed}|encuentro|${save.fights++}`);
+    const chance = Math.min(0.85, 0.2 + route.ambush * 1.6);
+    const due = route.ambush >= 0.3 && a.quiet >= 1;
+    if (r() >= chance && !due) { a.quiet = (a.quiet || 0) + 1; a.meet = null; return; }
+    a.quiet = 0;
+    const kind = MEET[Math.floor(r() * MEET.length)];
+    const foe = kind === 'bestia' ? (route.sea ? 'cangrejo' : save.hero.level < 3 ? 'perro' : 'lobo') : 'bandido';
+    a.meet = { kind, sea: !!route.sea, ambush: route.ambush, foe };
+  }
+
+  // Cada opción: [etiqueta, ayuda, se puede].
+  function meetOptions(save) {
+    const m = save.atlas?.meet;
+    if (!m) return null;
+    const toll = 8 + Math.round(m.ambush * 40);
+    const foe = DATA.enemies[m.foe]?.[0] || 'algo';
+    const g = save.hero.gold, mat = save.materials;
+    const T = {
+      peaje: [m.sea ? 'Una nave os corta el paso' : 'Un peaje en el camino', m.sea ? '«Estas aguas tienen dueño. El dueño soy yo.»' : 'Tres hombres y una soga atravesada.',
+        [[`Pagar ${toll} dracmas`, 'Pasas sin más', g >= toll], ['Plantarles cara', 'Combate: su bolsa o la tuya', true], ['Discutir el precio', 'Carisma', true]]],
+      bestia: [m.sea ? 'Algo sigue la estela' : 'Huellas frescas', `${foe}, muy cerca.`,
+        [['Cazarlo', 'Combate', true], ['Echarle de comer', 'Gastas 1 de piel', mat.piel >= 1], ['Rodear en silencio', 'Destreza', true]]],
+      viajero: [m.sea ? 'Un náufrago en una tabla' : 'Un viajero herido', 'Pide ayuda sin mucha esperanza.',
+        [['Darle hierbas', 'Gastas 1 de hierbas curativas', mat.hierba >= 1], ['Compartir el viaje', 'Te cuenta lo que sabe', true], ['Seguir de largo', '', true]]],
+      santuario: [m.sea ? 'Un islote con altar' : 'Un altar en el cruce', 'Piedra vieja, ceniza reciente.',
+        [['Ofrendar 6 dracmas', 'Los caminos te miran bien', g >= 6], ['Descansar a su sombra', 'Curas parte de las heridas', true], ['Registrar las ofrendas', 'Dracmas fáciles; a alguien no le gustará', true]]],
+    };
+    const [title, text, options] = T[m.kind];
+    return { title, text, options, toll };
+  }
+
+  function meetChoose(save, i) {
+    const data = meetOptions(save);
+    if (!data || !data.options[i]?.[2]) return no('No puedes hacer eso.');
+    const m = save.atlas.meet;
+    const r = E.rng(`${save.seed}|decision|${save.fights++}`);
+    const h = save.hero;
+    const gold = (n) => { h.gold = Math.max(0, h.gold + n); };
+    const xp = (n) => E.addXp(save, n);
+    const check = (attr) => r() < Math.min(0.9, Math.max(0.2, 0.5 + (h.attributes[attr] - 4) * 0.12));
+    const favour = (n) => { const g = save.gods.hermes || save.gods.poseidon; if (g) g.favour += n; };
+    const fight = (prize, win) => {
+      const sim = H.simulate(save, [m.foe], r, { threat: 0.85 });
+      h.wounds = sim.maxHp - Math.max(1, sim.hp);
+      if (sim.win) { gold(prize); xp(14); return `${win} +${prize} dracmas, +14 XP.`; }
+      const lost = Math.round(h.gold * 0.1);
+      gold(-lost);
+      return `Sales perdiendo: llegas herido y sin ${lost} dracmas. No hay botín.`;
+    };
+    let text;
+    if (m.kind === 'peaje') {
+      if (i === 0) { gold(-data.toll); text = 'Cuentan las monedas y apartan la soga.'; }
+      else if (i === 1) text = fight(data.toll, 'Se quedan sin peaje y sin bolsa.');
+      else if (check('carisma')) { xp(10); text = 'Acabáis riendo y pasas gratis. +10 XP.'; }
+      else { const paid = Math.min(h.gold, data.toll + 5); gold(-paid); text = `No les hace gracia. Pagas ${paid} dracmas.`; }
+    } else if (m.kind === 'bestia') {
+      if (i === 0) { const t = fight(6, 'Cae la bestia.'); if (/Cae la bestia/.test(t)) { save.materials.colmillo++; text = `${t} +1 colmillo.`; } else text = t; }
+      else if (i === 1) { save.materials.piel--; xp(8); text = 'Come y se olvida de ti. +8 XP.'; }
+      else if (check('destreza')) { xp(10); text = 'Pasas a sotavento sin que levante la cabeza. +10 XP.'; }
+      else text = fight(0, 'Te descubre, pero sales de esta.');
+    } else if (m.kind === 'viajero') {
+      if (i === 0) { save.materials.hierba--; h.kleos++; gold(12); text = 'Se recupera y paga lo que puede. +1 kleos, +12 dracmas.'; }
+      else if (i === 1) { xp(16); text = 'Te habla de rutas y precios hasta llegar. +16 XP.'; }
+      else text = 'Su voz se queda atrás.';
+    } else if (i === 0) { gold(-6); favour(12); xp(6); text = 'El humo sube recto. Los caminos te miran bien.'; }
+    else if (i === 1) { h.wounds = Math.max(0, h.wounds - 20); text = 'Un rato de sombra y agua: te curas en parte.'; }
+    else { gold(18); favour(-10); text = 'Guardas 18 dracmas. El altar se queda mirando.'; }
+    save.atlas.meet = null;
+    return yes(text);
+  }
+
+
   const life = () => (typeof module !== 'undefined' ? require('./life.js') : root.LIFE);
   function travel(save, routeId) {
     const route = DATA.routes[routeId];
@@ -152,6 +230,7 @@
       for (const [id, g] of Object.entries(save.gods)) if (g.favour > 0) gods().favour(save, id, 4, false);
       report.lines.push('Dejas algo en el altar de Nemea: los dioses que ya te miran lo notan.');
     }
+    encounter(save, route);
     for (let i = 0; i < length; i++) tick(save);
     if (routeId === 'mar') gods().deed(save, 'mar');
     arrive(save, to, report, beaten);
@@ -412,7 +491,7 @@
     return { ok: true, loot, text: `Sales con ${d.gold} dracmas y ${loot.length} ${loot.length === 1 ? 'objeto' : 'objetos'}: ${loot.map((l) => DATA.items[l.id][0]).join(', ') || 'nada más'}.` };
   }
 
-  const WORLD = { arrive, neighbors, finishRuin, days, fare, tier, tell, visibleNews, notify, takeWork, tick, travel, board, takeContract, rivalSpec, arena, arenaOdds, ladder, festivalIn, festivalOpen, nextFestival, entered, compete, enterRuin, descend, leaveRuin, ruinOdds, otherCity };
+  const WORLD = { meetOptions, meetChoose, arrive, neighbors, finishRuin, days, fare, tier, tell, visibleNews, notify, takeWork, tick, travel, board, takeContract, rivalSpec, arena, arenaOdds, ladder, festivalIn, festivalOpen, nextFestival, entered, compete, enterRuin, descend, leaveRuin, ruinOdds, otherCity };
   if (node) module.exports = WORLD;
   else root.WORLD = WORLD;
 })(this);
